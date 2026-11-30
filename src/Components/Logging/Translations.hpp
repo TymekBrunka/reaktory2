@@ -8,12 +8,12 @@
 #include <yyjson.h>
 #else
 #include <cstdint>
+#include <string_view>
 #endif
 
 namespace Log {
 
-// #ifndef NDEBUG
-#ifndef GEX
+#ifndef NDEBUG
 struct string_hash {
   using is_transparent = void;
   [[nodiscard]] inline size_t operator()(const char *txt) const {
@@ -44,7 +44,7 @@ typedef std::string_view translations_key_t;
 #define TRANSLATIONS_INIT_LANG
 
 #else
-typedef std::string_view *tratranslations_map_t;
+typedef const std::string_view *translations_map_t;
 
 typedef uint32_t translations_key_t;
 #define TRANSLATIONS_KEY(x) x

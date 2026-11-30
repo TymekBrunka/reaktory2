@@ -36,6 +36,23 @@ endif()
 include(deps/ext.cmake)
 add_subdirectory(src/BuildTools)
 
+if (CMAKE_BUILD_TYPE STREQUAL "Release")
+  add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/built_assets/TranslationMessages.h ${CMAKE_CURRENT_BINARY_DIR}/built_assets/TranslationMessages.cpp
+    COMMAND translator ${CMAKE_CURRENT_BINARY_DIR}/built_assets/TranslationMessages ${CMAKE_CURRENT_SOURCE_DIR}/assets/translations/pl_PL.json ${CMAKE_CURRENT_SOURCE_DIR}/assets/translations/en_US.json
+
+    DEPENDS
+      translator
+      assets/translations/pl_PL.json
+      assets/translations/en_US.json
+    VERBATIM
+  )
+  add_custom_target(TranslationMessages_file DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/built_assets/TranslationMessages.cpp)
+  add_library(TranslationMessages STATIC ${CMAKE_CURRENT_BINARY_DIR}/built_assets/TranslationMessages.cpp)
+  add_dependencies(TranslationMessages TranslationMessages_file)
+  target_include_directories(TranslationMessages PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/built_assets/)
+endif()
+
 bytepack_(
   OUTPUT shaders
   SOURCES
@@ -169,6 +186,9 @@ add_library(translations STATIC
 
 target_include_directories(translations PUBLIC src/Components/Logging)
 target_link_libraries(translations PUBLIC pch_core yyjson mimalloc-static)
+if (CMAKE_BUILD_TYPE STREQUAL "Release")
+  target_link_libraries(translations PUBLIC TranslationMessages)
+endif()
 # target_precompile_headers(translations REUSE_FROM pch_core)
 
 target_include_directories(logging PUBLIC src/Components/Logging)

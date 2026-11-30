@@ -10,7 +10,11 @@
 
 namespace Log {
 
+#ifndef NDEBUG
 translations_map_t messages[2];
+#else
+translations_map_t messages[2] = {pl_PL_json, en_US_json};
+#endif
 
 Logger *Logger::Global = nullptr;
 

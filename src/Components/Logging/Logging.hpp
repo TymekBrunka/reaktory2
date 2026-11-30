@@ -4,6 +4,11 @@
 #include <cstdint>
 #include <format>
 #include <string_view>
+
+#ifdef NDEBUG
+#include <TranslationMessages.h>
+#endif
+
 namespace Log {
 
 enum LOG_LANG {

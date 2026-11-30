@@ -8,6 +8,10 @@ add_executable(imgpack imgpack.c)
 target_include_directories(imgpack PRIVATE .)
 target_link_libraries(imgpack PRIVATE m)
 
+add_executable(translator translator.cpp)
+target_include_directories(translator PRIVATE .)
+target_link_libraries(translator PRIVATE yyjson)
+
 function(bytepack_)
   cmake_parse_arguments(
     PA

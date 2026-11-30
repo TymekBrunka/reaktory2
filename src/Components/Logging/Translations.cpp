@@ -2,8 +2,7 @@
 #include <sstream>
 namespace Log {
 
-// #ifndef NDEBUG
-#ifndef GEX
+#ifndef NDEBUG
 
 #define json_assert(x)                                                         \
   if (!(x)) {                                                                  \

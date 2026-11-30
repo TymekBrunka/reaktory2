@@ -60,7 +60,7 @@ int read_file(const char *filepath, unsigned char **blob, size_t *bytes_read) {
   fread(*blob, *bytes_read, 1, input);
   fclose(input);
 
-  fprintf(stderr, "bytepacker: %ld bytes read from %s\n", *bytes_read, filepath);
+  fprintf(stderr, "bytepack: %ld bytes read from %s\n", *bytes_read, filepath);
   return 0;
 }
 
