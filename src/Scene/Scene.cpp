@@ -10,12 +10,14 @@
 #include "images_bigger.h"
 #include <cstring>
 #include <ctime>
+#include <filesystem>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 // #include <glm/ext/matrix_clip_space.hpp>
 #include "glm/common.hpp"
 #include "glm/trigonometric.hpp"
 #include <glm/ext/matrix_transform.hpp>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <unordered_set>
@@ -706,6 +708,51 @@ bool Scene::init(Renderer::Render &render) {
       }
       auto e1 =
           resMan.ImportModel(FileUtils::RealFs{}, path, &res_model.value());
+    }
+  }
+
+  for (auto &ent :
+       std::filesystem::directory_iterator(current_folder / "textures")) {
+
+    if (std::filesystem::is_regular_file(ent.path())) {
+      FileUtils::path path = ent.path();
+      auto res_texture =
+          Renderer::Render::sLoadImage(FileUtils::RealFs{}, path);
+      if (!res_texture.has_value()) {
+        std::string path_ = path;
+        switch (res_texture.error()) {
+        case -2:
+          Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
+                   TL(MSG_GENERIC_FILE_NOT_FOUND),
+                   std::make_format_args(path_));
+          break;
+
+        case -1:
+          Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
+                   TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path_));
+          break;
+
+        case 1:
+          Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
+                   TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path_));
+          break;
+
+        case 2:
+          Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
+                   TL(MSG_RENDER_LOAD_IMAGE_ERROR),
+                   std::make_format_args(path_));
+          break;
+        default:
+          break;
+        }
+
+        glDeleteFramebuffers(1, &framebuffer);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        initialised = false;
+        return false;
+      }
+      auto e1 =
+          resMan.ImportTexture(FileUtils::RealFs{}, path, &res_texture.value());
     }
   }
 

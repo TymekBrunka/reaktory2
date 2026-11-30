@@ -18,6 +18,7 @@
 // #include <stdatomic.h>
 #include "pfd/pfd.hpp"
 #include <cstring>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
@@ -224,6 +225,10 @@ bool App::init() {
         }
       }
 
+      if (mods == GLFW_MOD_CONTROL && key == GLFW_KEY_E) {
+        auto e1 = app->export_scene();
+      }
+
       if (mods == GLFW_MOD_ALT && key == GLFW_KEY_D) {
         app->add_model();
       }
@@ -241,6 +246,11 @@ bool App::init() {
       case GLFW_KEY_O:
         app->open_scene();
         break;
+
+      case GLFW_KEY_I: {
+        auto e1 = app->import_scenes();
+        break;
+      }
       case GLFW_KEY_S:
         for (auto &[name, scene] : app->scenes)
           scene.save();
@@ -459,6 +469,9 @@ std::expected<bool, int> App::export_scene() {
   std::string zip_to_save =
       ipfd::save_file("Eksportowanie sceny", "",
                       {"archiwum zip", "*.zip", "Wszystkie pliki", "*"});
+
+  if (zip_to_save.empty())
+    return false;
 
   if (FileUtils::FileExists(zip_to_save)) {
     auto e1 = FileUtils::WriteFile(zip_to_save, "", sizeof(""));
@@ -714,6 +727,7 @@ std::expected<bool, int> App::import_scenes() {
         std::cerr
             << "Can't read entire source of scene.json inside zip archive '"
             << archive << "': " << zip_error_strerror(&error) << "\n";
+        delete[] scene_data;
         ZIPERR(8);
       }
 
@@ -765,6 +779,15 @@ std::expected<bool, int> App::import_scenes() {
       json_assert(yyjson_is_str(scene_name_json));
       std::string scene_name = yyjson_get_str(scene_name_json);
 
+      yyjson_doc_free(doc);
+      delete[] scene_data;
+
+      if (zip_source_close(scene_src) < 0) {
+        std::cerr << "Can't close source of scene.json inside zip archive '"
+                  << archive << "': " << zip_error_strerror(&error) << "\n";
+        ZIPERR(10);
+      }
+
       // TODO: add safety check so it doesnt escape out off ~/.reaktory/scenes/
       scene_folder = FileUtils::APP_ROOT / "scenes" /
                      std::u8string(scene_name.begin(), scene_name.end());
@@ -775,11 +798,16 @@ std::expected<bool, int> App::import_scenes() {
       }
 
       try {
-        std::filesystem::create_directory(scene_folder);
+        if (!std::filesystem::create_directory(scene_folder))
+          throw std::runtime_error("");
       } catch (std::filesystem::filesystem_error &err) {
         std::string path1 = err.path1().string();
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
                  TL(MSG_SCENE_DIR_CREATE_ERROR), std::make_format_args(path1));
+        ZIPERR(12);
+      } catch (std::runtime_error &err) {
+        Log::log(Log::ERROR | Log::SEV_MED, 0, "App", TL(MSG_SCENE_DIR_EXISTS),
+                 std::make_format_args(scene_name));
         ZIPERR(12);
       }
     }
@@ -795,11 +823,14 @@ std::expected<bool, int> App::import_scenes() {
         ZIPERR(5);
       }
 
+      std::cerr << "zip file path: " << stat.name << "\n";
+
       zip_source_t *zf_src = zip_source_zip_file(z, z, i, 0, 0, -1, NULL);
       if (!zf_src) {
         std::cerr << "Can't create source of file '" << stat.name
                   << "' inside zip archive '" << archive
                   << "': " << zip_error_strerror(&error) << "\n";
+        RMSCENEDIR();
         ZIPERR(6);
       }
 
@@ -807,9 +838,59 @@ std::expected<bool, int> App::import_scenes() {
         std::cerr << "Can't open source of file '" << stat.name
                   << "' inside zip archive '" << archive
                   << "': " << zip_error_strerror(&error) << "\n";
+        RMSCENEDIR();
         ZIPERR(7);
       }
+
+      char *file_data = new char[stat.size + 1];
+      file_data[stat.size] = '\0';
+      if (zip_source_read(zf_src, file_data, stat.size) < stat.size) {
+        std::cerr << "Can't read entire source of '" << stat.name
+                  << "' inside zip archive '" << archive
+                  << "': " << zip_error_strerror(&error) << "\n";
+        delete[] file_data;
+        ZIPERR(8);
+      }
+      char *c;
+      std::u8string_view path((char8_t *)stat.name, 0);
+      for (c = (char *)stat.name; *c != '\0'; c++) {
+        if (*c == '/') {
+#ifdef _WIN32
+          *c = '\\';
+#endif
+          path = std::u8string_view((char8_t *)stat.name, c - stat.name);
+
+          try {
+            std::filesystem::create_directory(scene_folder / path);
+          } catch (std::filesystem::filesystem_error &err) {
+            std::string path1 = err.path1().string();
+            Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+                     TL(MSG_SCENE_DIR_CREATE_ERROR),
+                     std::make_format_args(path1));
+            delete[] file_data;
+            ZIPERR(12);
+          }
+        }
+      }
+
+      path = std::u8string_view((char8_t *)stat.name, c - stat.name);
+
+      auto err = FileUtils::WriteFileIfNotExists(scene_folder / path, file_data,
+                                                 stat.size);
+      if (!err.has_value()) {
+        std::string path = (scene_folder / path).string();
+        Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
+                 err.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
+                                   : TL(MSG_GENERIC_WRITE_ERROR),
+                 std::make_format_args(path));
+        delete[] file_data;
+        ZIPERR(13);
+      }
+
+      delete[] file_data;
     }
+
+    zip_close(z);
   }
 
   return true;

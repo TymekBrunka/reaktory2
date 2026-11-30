@@ -264,8 +264,7 @@ ResourceManager::ImportTexture(const FileUtils::Fs &fs,
       return ((*textures.find(filename)).second);
     }
 
-  std::expected<Renderer::rTexture2D, bool> res_img =
-      Renderer::Render::sLoadTexture(*image);
+  auto res_img = Renderer::Render::sLoadTexture(*image);
   free(image->pixels);
 
   if (!res_img.has_value()) {

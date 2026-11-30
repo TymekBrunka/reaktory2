@@ -10,6 +10,7 @@
   "MSG_GENERIC_READ_ERROR": ["Cannot read file '{}'."],
   "MSG_GENERIC_WRITE_ERROR": ["Cannot save file '{}'."],
 
+  "MSG_SCENE_DIR_EXISTS": ["Scene '{}' already exists."],
   "MSG_SCENE_DIR_CREATE_ERROR": ["Cannot create scene directory '{}'."],
   "MSG_SCENE_CREATE_ERROR": ["Couldn't create new scene '{}'."],
   "MSG_SCENE_CREATE_SUCCESS": ["Created new scene '{}'"],

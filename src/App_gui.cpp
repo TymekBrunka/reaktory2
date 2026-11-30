@@ -275,7 +275,7 @@ static void type_material_draw(Scene *selected_scene, ImVec2 *wpos,
 
     float w_width = ImGui::GetWindowSize().x;
     ImVec2 image_size = ImVec2(50, 50);
-    float width_accumulator = image_size.x + 10;
+    float width_accumulator = image_size.x + 12;
 
     {
       if (ImGui::Button("(brak)", ImVec2(image_size.x + 6, image_size.y + 6))) {
@@ -303,8 +303,8 @@ static void type_material_draw(Scene *selected_scene, ImVec2 *wpos,
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNone))
         ImGui::SetTooltip(name.c_str());
 
-      width_accumulator += image_size.x + 10;
-      if (width_accumulator + image_size.x + 10 < w_width - 8)
+      width_accumulator += image_size.x + 12;
+      if (width_accumulator + image_size.x + 12 < w_width - 8)
         ImGui::SameLine();
       else
         width_accumulator = 0;
@@ -1413,8 +1413,8 @@ void App::draw_gui() {
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNone))
         ImGui::SetTooltip(name.c_str());
 
-      width_accumulator += image_size.x + 10;
-      if (width_accumulator + image_size.x + 10 < w_width - 8)
+      width_accumulator += image_size.x + 12;
+      if (width_accumulator + image_size.x + 12 < w_width - 8)
         ImGui::SameLine();
       else
         width_accumulator = 0;
