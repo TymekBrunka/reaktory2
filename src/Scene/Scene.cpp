@@ -40,9 +40,13 @@
 #include <stdatomic.h>
 
 #include <ImGuizmo.h>
-static ImGuizmo::OPERATION mCurrentGizmoOperation(
+ImGuizmo::OPERATION mCurrentGizmoOperation(
     (ImGuizmo::OPERATION)((int)ImGuizmo::UNIVERSAL | (int)ImGuizmo::BOUNDS));
-static ImGuizmo::MODE mCurrentGizmoMode(ImGuizmo::LOCAL);
+ImGuizmo::MODE mCurrentGizmoMode(ImGuizmo::LOCAL);
+
+bool Scene::use_local_coords = true;
+bool Scene::use_snapping = false;
+float Scene::snapping[3] = {0.1f, 0.1f, 0.1f};
 
 Renderer::rProgram Scene::text_program = 0;
 Renderer::rProgram Scene::m_text_texture = 0;
@@ -1027,6 +1031,10 @@ void Scene::save_script_param(const LuaParam &param, int16_t idx,
 }
 
 bool Scene::save() {
+  // ensure that prefab instances have been refreshed
+  draw_models_recursive(objPool.rootH().idx, 0, glm::mat4(1.0f),
+                        objPool.rootH());
+
   yyjson_mut_doc *doc = yyjson_mut_doc_new(NULL);
   yyjson_mut_val *root = yyjson_mut_obj(doc);
   yyjson_mut_doc_set_root(doc, root);
@@ -1182,7 +1190,7 @@ bool Scene::save() {
       } else if (Object *reference = objPool.get(prefabs[variant->idx].obj)) {
         if (reference->script_class_idx != variant->script_class_idx) {
           variant->script_class_idx = reference->script_class_idx;
-          reference->lua_params = variant->prefab_params;
+          variant->prefab_params = reference->lua_params;
         } else if (Object *obj = objPool.get(variant->root)) {
           variant->prefab_params = obj->lua_params;
         }
@@ -1319,7 +1327,8 @@ void Scene::draw_models_recursive(int16_t idx, float delta,
           glm::mat4 world2local = parentTransform * node->transform;
           ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection),
                                mCurrentGizmoOperation, mCurrentGizmoMode,
-                               glm::value_ptr(world2local), NULL, NULL,
+                               glm::value_ptr(world2local), NULL,
+                               use_snapping ? snapping : 0,
                                glm::value_ptr(model.GetBoundingBox().min));
 
           node->transform = glm::inverse(parentTransform) * world2local;
@@ -1366,7 +1375,8 @@ void Scene::draw_models_recursive(int16_t idx, float delta,
       glm::mat4 world2local = parentTransform * node->transform;
       ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection),
                            ImGuizmo::TRANSLATE, mCurrentGizmoMode,
-                           glm::value_ptr(world2local), NULL, NULL, NULL);
+                           glm::value_ptr(world2local), NULL,
+                           use_snapping ? snapping : 0, NULL);
 
       node->transform = glm::inverse(parentTransform) * world2local;
       modelTransform = parentTransform * node->transform;
@@ -1376,7 +1386,8 @@ void Scene::draw_models_recursive(int16_t idx, float delta,
       glm::mat4 world2local = parentTransform * node->transform;
       ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection),
                            ImGuizmo::TRANSLATE, mCurrentGizmoMode,
-                           glm::value_ptr(world2local), NULL, NULL, NULL);
+                           glm::value_ptr(world2local), NULL,
+                           use_snapping ? snapping : 0, NULL);
 
       node->transform = glm::inverse(parentTransform) * world2local;
       modelTransform = parentTransform * node->transform;
@@ -1387,7 +1398,8 @@ void Scene::draw_models_recursive(int16_t idx, float delta,
       glm::mat4 world2local = parentTransform * node->transform;
       ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection),
                            mCurrentGizmoOperation, mCurrentGizmoMode,
-                           glm::value_ptr(world2local), NULL, NULL, NULL);
+                           glm::value_ptr(world2local), NULL,
+                           use_snapping ? snapping : 0, NULL);
 
       node->transform = glm::inverse(parentTransform) * world2local;
       modelTransform = parentTransform * node->transform;

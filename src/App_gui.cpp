@@ -20,6 +20,9 @@
 
 #include <ImGuizmo.h>
 
+extern ImGuizmo::OPERATION mCurrentGizmoOperation;
+extern ImGuizmo::MODE mCurrentGizmoMode;
+
 #define ICONS_MODULO 4
 #define ICONS_IDX_HEIGHT 4
 
@@ -753,10 +756,18 @@ void App::draw_gui() {
       IconMenuItem(6, "      (alt+F) Załaduj teksturę");
       ImGui::Separator();
 
-      bool use_local_cords = true;
-      ImGui::Checkbox("      Osi względne do objektu", &use_local_cords);
-
+      ImGui::Checkbox("      Osi względne do objektu",
+                      &Scene::use_local_coords);
       AddIconToDrawlist(2, ImVec2(24, 0));
+      mCurrentGizmoMode =
+          Scene::use_local_coords ? ImGuizmo::LOCAL : ImGuizmo::WORLD;
+      ImGui::Checkbox("      Używaj kroku", &Scene::use_snapping);
+
+      static float snapping = 0.1f;
+      ImGui::InputFloat("rozmiar kroku", &snapping);
+      Scene::snapping[0] = snapping;
+      Scene::snapping[1] = snapping;
+      Scene::snapping[2] = snapping;
 
       ImGui::EndMenu();
     }

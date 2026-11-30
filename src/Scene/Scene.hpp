@@ -55,6 +55,10 @@ public:
   static Renderer::rProgram m_text_height;
   static Renderer::rProgram m_text_position;
 
+  static bool use_local_coords;
+  static bool use_snapping;
+  static float snapping[3];
+
 private:
   static Renderer::rProgram m_text_ID;
   static Renderer::rProgram m_text_view;

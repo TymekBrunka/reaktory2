@@ -788,7 +788,28 @@ std::expected<bool, int> App::import_scenes() {
         ZIPERR(10);
       }
 
-      // TODO: add safety check so it doesnt escape out off ~/.reaktory/scenes/
+      int k = 0;
+      bool valid_name = true;
+      if (scene_name.size() > 1 && scene_name[0] >= 'A' &&
+          scene_name[0] <= 'Z' && scene_name[1] == ':')
+        valid_name = false;
+
+      if (valid_name)
+        for (char c : scene_name) {
+          if (c == '/' || c == '\\' || (c == '.' && k == 0) ||
+              (c == '.' && k < scene_name.size() - 1 &&
+               scene_name[k + 1] == '.')) {
+            valid_name = false;
+            break;
+          }
+          k++;
+        }
+
+      if (!valid_name) {
+        std::cerr << "Scene name '" << scene_name << "' is not allowed\n";
+        ZIPERR(11);
+      }
+
       scene_folder = FileUtils::APP_ROOT / "scenes" /
                      std::u8string(scene_name.begin(), scene_name.end());
 
