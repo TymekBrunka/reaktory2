@@ -219,11 +219,14 @@ public:
     if (file->Read(outbuffer, fsize) < fsize) {
       if (frre)
         frre(outbuffer, allocator, fsize);
-      else
+      else {
         delete[] outbuffer;
+        Close(file);
+      }
       return std::unexpected(1);
     }
 
+    Close(file);
     return ReadResult{.data = outbuffer, .length = fsize};
   }
 
@@ -356,6 +359,7 @@ public:
 
   inline void Close(FsStream *file) override {
     ((std::fstream *)file->file)->close();
+    delete (std::fstream *)file;
   }
 
   inline bool FileExists(const path &filepath) const override {

@@ -1,7 +1,6 @@
 #include <App.hpp>
 
 #include "FileUtils.hpp"
-#include "Logging.hpp"
 #include "Model.hpp"
 #include "ObjectPool.hpp"
 #include "Renderer.hpp"
@@ -15,10 +14,14 @@
 #include <FontsAwesome/IconsFontAwesome6.h>
 #include <cfloat>
 #include <cstdio>
+#include <filesystem>
 #include <imgui_stdlib.h>
 #include <iostream>
 
+#include "Logging.hpp"
+
 #include <ImGuizmo.h>
+#include <type_traits>
 
 extern ImGuizmo::OPERATION mCurrentGizmoOperation;
 extern ImGuizmo::MODE mCurrentGizmoMode;
@@ -304,7 +307,7 @@ static void type_material_draw(Scene *selected_scene, ImVec2 *wpos,
       }
 
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNone))
-        ImGui::SetTooltip(name.c_str());
+        ImGui::SetTooltip("%s", name.c_str());
 
       width_accumulator += image_size.x + 12;
       if (width_accumulator + image_size.x + 12 < w_width - 8)
@@ -1374,6 +1377,8 @@ void App::draw_gui() {
     ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
     filter.Draw("##Wybierz model");
 
+    int i = 1;
+    const void *el = nullptr;
     ImGui::BeginChild("###modele_child");
     for (const auto &[name, model] : selected_scene->resMan.GetModelsMap()) {
       if (filter.PassFilter(name.c_str()))
@@ -1381,6 +1386,44 @@ void App::draw_gui() {
           selected_scene->objPool.add_model_node(
               selected_scene->resMan, selected_scene->selected_object, name);
         }
+
+      if (el == &name || el == nullptr) {
+        if (ImGui::BeginPopupContextItem("textures_ctx")) {
+          el = &name;
+          ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
+          ImGui::PushID(i);
+          if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
+            auto &modmap = selected_scene->resMan.GetModelsMap();
+
+            std::cerr << "deleting model " << name << "\n";
+
+            try {
+              std::filesystem::remove_all(selected_scene->get_folder() /
+                                          "models" / name);
+            } catch (std::filesystem::filesystem_error &err) {
+              std::string path1 = err.path1().string();
+              Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+                       TL(MSG_GENERIC_DIR_DELETE_ERROR),
+                       std::make_format_args(path1));
+            }
+            ((std::remove_const<
+                 std::remove_reference<decltype(modmap)>::type>::type *)&modmap)
+                ->erase(modmap.find(name));
+            el = nullptr;
+            ImGui::CloseCurrentPopup();
+            ImGui::PopID();
+            ImGui::PopStyleVar(1);
+            ImGui::EndPopup();
+            // ImGui::EndChild();
+            break;
+          }
+          ImGui::PopID();
+          ImGui::PopStyleVar(1);
+          ImGui::EndPopup();
+        } else
+          el = nullptr;
+      }
+      i++;
     }
     ImGui::EndChild();
   }
@@ -1409,6 +1452,8 @@ void App::draw_gui() {
     filter.Draw("##Wybierz obraz");
 
     ImGui::BeginChild("###textury_child");
+    int i = 1;
+    static const void *el = nullptr;
     float w_width = ImGui::GetWindowSize().x;
     float width_accumulator = 0;
     ImVec2 image_size = ImVec2(50, 50);
@@ -1422,7 +1467,44 @@ void App::draw_gui() {
                          ImVec2(0, 1), ImVec2(1, 0));
 
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNone))
-        ImGui::SetTooltip(name.c_str());
+        ImGui::SetTooltip("%s", name.c_str());
+
+      if (el == &name || el == nullptr) {
+        if (ImGui::BeginPopupContextItem("textures_ctx")) {
+          el = &name;
+          ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
+          ImGui::PushID(i);
+          if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
+            auto &texmap = selected_scene->resMan.GetTexturesMap();
+
+            std::cerr << "deleting texture " << name << "\n";
+
+            try {
+              std::filesystem::remove_all(selected_scene->get_folder() /
+                                          "textures" / name);
+            } catch (std::filesystem::filesystem_error &err) {
+              std::string path1 = err.path1().string();
+              Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+                       TL(MSG_GENERIC_DELETE_ERROR),
+                       std::make_format_args(path1));
+            }
+            ((std::remove_const<
+                 std::remove_reference<decltype(texmap)>::type>::type *)&texmap)
+                ->erase(texmap.find(name));
+            el = nullptr;
+            ImGui::CloseCurrentPopup();
+            ImGui::PopID();
+            ImGui::PopStyleVar(1);
+            ImGui::EndPopup();
+            // ImGui::EndChild();
+            break;
+          }
+          ImGui::PopID();
+          ImGui::PopStyleVar(1);
+          ImGui::EndPopup();
+        } else
+          el = nullptr;
+      }
 
       width_accumulator += image_size.x + 12;
       if (width_accumulator + image_size.x + 12 < w_width - 8)
@@ -1440,10 +1522,47 @@ void App::draw_gui() {
     ImVec2 wsize = ImGui::GetWindowSize();
     ImGui::BeginChild("sheets_child_tabs", ImVec2(wsize.x - 16, 0),
                       ImGuiChildFlags_AutoResizeY);
+
+    int i = 1;
+    const void *el = nullptr;
     for (const auto &[name, sheet] : selected_scene->get_sheets()) {
       if (ImGui::Selectable(name.c_str(),
                             name == selected_scene->selected_sheet)) {
         selected_scene->selected_sheet = name;
+      }
+
+      if (el == &name || el == nullptr) {
+        if (ImGui::BeginPopupContextItem("table_ctx")) {
+          el = &name;
+          ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
+          ImGui::PushID(i);
+          if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
+            try {
+              std::filesystem::remove_all(selected_scene->get_folder() /
+                                          "excel_sheets" / name);
+            } catch (std::filesystem::filesystem_error &err) {
+              std::string path1 = err.path1().string();
+              Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+                       TL(MSG_GENERIC_DELETE_ERROR),
+                       std::make_format_args(path1));
+            }
+            if (name == selected_scene->selected_sheet)
+              selected_scene->selected_sheet = "";
+            selected_scene->get_sheets().erase(
+                selected_scene->get_sheets().find(name));
+            el = nullptr;
+            ImGui::CloseCurrentPopup();
+            ImGui::PopID();
+            ImGui::PopStyleVar(1);
+            ImGui::EndPopup();
+            // ImGui::EndChild();
+            break;
+          }
+          ImGui::PopID();
+          ImGui::PopStyleVar(1);
+          ImGui::EndPopup();
+        } else
+          el = nullptr;
       }
     }
     ImGui::EndChild();

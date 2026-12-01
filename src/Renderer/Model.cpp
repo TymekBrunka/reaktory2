@@ -81,6 +81,7 @@ public:
 
   void Close(Assimp::IOStream *pFile) override {
     fs->Close(((AssimpVFSstream *)pFile)->file.get());
+    ((AssimpVFSstream *)pFile)->file.release();
     delete pFile;
   }
 

@@ -1,9 +1,9 @@
 #pragma once
-#include <expected>
 #include <FileUtils.hpp>
 #include <Model.hpp>
 #include <Renderer.hpp>
 #include <cstdint>
+#include <expected>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -15,6 +15,8 @@ struct ManagedModel {
 
   std::vector<ManagedMaterial> materials;
   Renderer::Model model;
+
+  [[deprecated("kys")]] ManagedModel() = default;
 };
 
 class ResourceManager {
@@ -86,14 +88,13 @@ public:
     return iter != textures.end() ? (*iter).second : -1;
   }
 
-  std::expected<ManagedModel *, int> ImportModel(const FileUtils::Fs &fs,
-                                          const FileUtils::path &filepath,
-                                          bool allow_reload = false);
+  std::expected<ManagedModel *, int>
+  ImportModel(const FileUtils::Fs &fs, const FileUtils::path &filepath,
+              bool allow_reload = false);
 
-  std::expected<ManagedModel *, int> ImportModel(const FileUtils::Fs &fs,
-                                          const FileUtils::path &filepath,
-                                          Renderer::Model *model,
-                                          bool allow_reload = false);
+  std::expected<ManagedModel *, int>
+  ImportModel(const FileUtils::Fs &fs, const FileUtils::path &filepath,
+              Renderer::Model *model, bool allow_reload = false);
 
   std::expected<Renderer::rTexture2D, int>
   ImportTexture(const FileUtils::Fs &fs, const FileUtils::path &filepath,

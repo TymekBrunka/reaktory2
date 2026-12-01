@@ -1,31 +1,33 @@
 {
   "MSG_RAW": ["{}"],
 
-  "MSG_APP_HOME_DIR_ERROR": ["Cannot find home directory."],
-  "MSG_APP_ROOT_CREATE_ERROR": ["Cannot create app root directory."],
-  "MSG_APP_ROOT_SUBDIR_CREATE_ERROR": ["Cannot create app directory '{}'."],
+  "MSG_APP_HOME_DIR_ERROR": ["Can't find home directory."],
+  "MSG_APP_ROOT_CREATE_ERROR": ["Can't create app root directory."],
+  "MSG_APP_ROOT_SUBDIR_CREATE_ERROR": ["Can't create app directory '{}'."],
 
   "MSG_GENERIC_FILE_NOT_FOUND": ["File '{}' does not exist."],
-  "MSG_GENERIC_OPEN_ERROR": ["Cannot open file '{}'."],
-  "MSG_GENERIC_READ_ERROR": ["Cannot read file '{}'."],
-  "MSG_GENERIC_WRITE_ERROR": ["Cannot save file '{}'."],
+  "MSG_GENERIC_OPEN_ERROR": ["Can't open file '{}'."],
+  "MSG_GENERIC_READ_ERROR": ["Can't read file '{}'."],
+  "MSG_GENERIC_WRITE_ERROR": ["Can't save file '{}'."],
+  "MSG_GENERIC_DELETE_ERROR": ["Can't delete file '{}'."],
+  "MSG_GENERIC_DIR_DELETE_ERROR": ["Can't delete directory '{}'."],
 
   "MSG_SCENE_DIR_EXISTS": ["Scene '{}' already exists."],
-  "MSG_SCENE_DIR_CREATE_ERROR": ["Cannot create scene directory '{}'."],
+  "MSG_SCENE_DIR_CREATE_ERROR": ["Can't create scene directory '{}'."],
   "MSG_SCENE_CREATE_ERROR": ["Couldn't create new scene '{}'."],
   "MSG_SCENE_CREATE_SUCCESS": ["Created new scene '{}'"],
   "MSG_SCENE_OPEN_ERROR": ["Couldn't open scene '{}'."],
   "MSG_SCENE_OPEN_SUCCESS": ["Opened scene '{}'"],
-  "MSG_SCENE_FRAMEBUFFER_CREATE_ERROR": ["Cannot create scene view."],
+  "MSG_SCENE_FRAMEBUFFER_CREATE_ERROR": ["Can't create scene view."],
   "MSG_SCENE_FRAMEBUFFER_CREATE_SUCCESS": ["Scene texture id's: {}, {}"],
   "MSG_SCENE_FRAMEBUFFER_RESIZE": ["Scene window resized to (txt_id: {}, {}) ({}, {})"],
 
-  "MSG_SCENE_OPEN_ZIP_ERROR": ["Cannot open zip archive '{}': {}."],
+  "MSG_SCENE_OPEN_ZIP_ERROR": ["Can't open zip archive '{}': {}."],
   "MSG_SCENE_IMPORT_SUCCESS": ["Succesfully managed to import scene '{}'."],
 
   "MSG_OBJECT_POOL_GET_ERROR": ["Invalid object handle {}:{}"],
-  "MSG_OBJECT_POOL_REMOVE_ERROR": ["Cannot remove object: invalid object handle {}:{}"],
-  "MSG_OBJECT_POOL_REMOVE_EMPTY_SLOT_ERROR": ["Cannot remove object: slot {} unocupied"],
+  "MSG_OBJECT_POOL_REMOVE_ERROR": ["Can't remove object: invalid object handle {}:{}"],
+  "MSG_OBJECT_POOL_REMOVE_EMPTY_SLOT_ERROR": ["Can't remove object: slot {} unocupied"],
 
   "MSG_RENDER_INIT_ERROR": ["Couldn't initialise renderer."],
   "MSG_RENDER_INIT_SUCCESS": ["Initialised renderer"],
@@ -34,13 +36,13 @@
   "MSG_RENDER_SET_WINDOW_CALLBACKS": ["Set window callbacks"],
   "MSG_RENDER_SET_GLOBAL_GL_CTX": ["Set global opengl context (for imgui)"],
   "MSG_RENDER_CREATE_IMGUI_CTX": ["Created imgui context"],
-  "MSG_RENDER_LOAD_IMAGE_ERROR": ["Cannot load image '{}'."],
+  "MSG_RENDER_LOAD_IMAGE_ERROR": ["Can't load image '{}'."],
 
   "MSG_PARSING_JSON_ERROR": ["Syntax error in json file ('{}', error code: {}, position: {})."],
   "MSG_LOADING_JSON_ERROR": ["Error occured while loading scene (json) (condition '{}' not met)."],
 
-  "MSG_GL_ERROR_SHADER": ["Cannot compile {} shader: {}."],
-  "MSG_GL_ERROR_PROGRAM": ["Cannot link opengl program \"{}\" : {}."],
+  "MSG_GL_ERROR_SHADER": ["Can't compile {} shader: {}."],
+  "MSG_GL_ERROR_PROGRAM": ["Can't link opengl program \"{}\" : {}."],
   "MSG_GL_ERROR_VALIDATION": ["Opengl program validation returned error: {}."],
 
   "MSG_ASSIMP_ERROR": ["Error Assimp: {}"]

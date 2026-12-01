@@ -203,7 +203,7 @@ public:
 
   inline const std::string &get_name() const { return name; }
 
-  inline const decltype(sheets) &get_sheets() const { return sheets; }
+  inline decltype(sheets) &get_sheets() { return sheets; }
 
   inline const std::filesystem::path &get_folder() const {
     return current_folder;

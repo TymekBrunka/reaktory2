@@ -10,8 +10,7 @@ namespace Log {
     return false;                                                              \
   }
 
-bool LoadTranslation(translations_map_t *translations,
-                     const char *filepath) {
+bool LoadTranslation(translations_map_t *translations, const char *filepath) {
 
   yyjson_read_err err;
   yyjson_doc *doc = yyjson_read_file(
@@ -48,8 +47,7 @@ bool LoadTranslation(translations_map_t *translations,
 }
 #else
 
-bool LoadTranslation(const translations_map_t &translations,
-                     const char *filepath) {
+bool LoadTranslation(translations_map_t *translations, const char *filepath) {
   return true;
 }
 #endif

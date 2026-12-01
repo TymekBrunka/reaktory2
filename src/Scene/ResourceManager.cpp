@@ -143,10 +143,11 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
     }
   }
 
-  ManagedModel mmodel{.model = std::move(model.value())};
+  ManagedModel mmodel {};
+  mmodel.model = std::move(model.value());
   populateTexturesFromModel(mmodel.model, mmodel, filename, textures);
 
-  models[filename] = std::move(mmodel);
+  models.insert_or_assign(filename, std::move(mmodel));
   if (do_copy_files) {
     FileUtils::ReadResult blob =
         ((FileUtils::Fs *)&fs)->ReadFile(filepath).value();
@@ -165,14 +166,15 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
 
   std::string filename = filepath.filename().to_string();
 
-  ManagedModel mmodel{.model = std::move(*model)};
+  ManagedModel mmodel{};
+  mmodel.model = std::move(*model);
   populateTexturesFromModel(mmodel.model, mmodel, filename, textures);
 
   if (!allow_reload)
     if (models.find(filename) != models.end())
       return &models.find(filename)->second;
 
-  models[filename] = std::move(mmodel);
+  models.insert_or_assign(filename, std::move(mmodel));
   // if (do_copy_files) {
   //   FileUtils::ReadResult blob = fs.ReadFile(filepath).value();
   //   std::filesystem::create_directory(folder / "models" / filename);

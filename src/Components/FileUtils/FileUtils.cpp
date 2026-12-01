@@ -7,8 +7,8 @@ std::filesystem::path HOME_DIR = "";
 std::filesystem::path APP_ROOT = "";
 
 std::expected<ReadResult, int> ReadFilex(const std::filesystem::path &filepath,
-                                  alloc_fun alloc, free_fun frre,
-                                  void *allocator) {
+                                         alloc_fun alloc, free_fun frre,
+                                         void *allocator) {
 
   if (!std::filesystem::exists(filepath))
     return std::unexpected(-2);
@@ -33,15 +33,17 @@ std::expected<ReadResult, int> ReadFilex(const std::filesystem::path &filepath,
       frre(outbuffer, allocator, fsize);
     else
       delete[] outbuffer;
+    file.close();
     return std::unexpected(1);
   }
 
   outbuffer[fsize] = '\0';
+  file.close();
   return ReadResult{.data = outbuffer, .length = fsize};
 }
 
 std::expected<bool, int> WriteFile(const std::filesystem::path &filepath,
-                                const void *data, size_t size) {
+                                   const void *data, size_t size) {
 
   std::ofstream file(filepath, std::ios_base::out | std::ios_base::binary);
   if (!file.is_open())
