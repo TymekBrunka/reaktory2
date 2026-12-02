@@ -1318,6 +1318,19 @@ void Scene::draw_models_recursive(int16_t idx, float delta,
     }
   }
 
+  if (!std::get_if<oModel>(&node->variant) && idx != 0) {
+    if (node->toHandle(idx) == selected_object) {
+      glm::mat4 world2local = parentTransform * node->transform;
+      ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection),
+                           mCurrentGizmoOperation, mCurrentGizmoMode,
+                           glm::value_ptr(world2local), NULL,
+                           use_snapping ? snapping : 0, NULL);
+
+      node->transform = glm::inverse(parentTransform) * world2local;
+      modelTransform = parentTransform * node->transform;
+    }
+  }
+
   if (oModel *omodel = (oModel *)std::get_if<oModel>(&node->variant)) {
     if (!omodel->model.empty()) {
       ManagedModel *mmodel = resMan.GetModel(omodel->model);
@@ -1394,40 +1407,10 @@ void Scene::draw_models_recursive(int16_t idx, float delta,
     if (sampler.emit_update) {
       odatapoint->update_text(&sampler);
     }
-
-    if (node->toHandle(idx) == selected_object) {
-      glm::mat4 world2local = parentTransform * node->transform;
-      ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection),
-                           ImGuizmo::TRANSLATE, mCurrentGizmoMode,
-                           glm::value_ptr(world2local), NULL,
-                           use_snapping ? snapping : 0, NULL);
-
-      node->transform = glm::inverse(parentTransform) * world2local;
-      modelTransform = parentTransform * node->transform;
-    }
-  } else if (Text3D *otext3d = (Text3D *)std::get_if<Text3D>(&node->variant)) {
-    if (node->toHandle(idx) == selected_object) {
-      glm::mat4 world2local = parentTransform * node->transform;
-      ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection),
-                           ImGuizmo::TRANSLATE, mCurrentGizmoMode,
-                           glm::value_ptr(world2local), NULL,
-                           use_snapping ? snapping : 0, NULL);
-
-      node->transform = glm::inverse(parentTransform) * world2local;
-      modelTransform = parentTransform * node->transform;
-    }
+    // } else if (Text3D *otext3d = (Text3D
+    // *)std::get_if<Text3D>(&node->variant)) {
   } else if (oPrefab *oprefab =
                  (oPrefab *)std::get_if<oPrefab>(&node->variant)) {
-    if (node->toHandle(idx) == selected_object) {
-      glm::mat4 world2local = parentTransform * node->transform;
-      ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection),
-                           mCurrentGizmoOperation, mCurrentGizmoMode,
-                           glm::value_ptr(world2local), NULL,
-                           use_snapping ? snapping : 0, NULL);
-
-      node->transform = glm::inverse(parentTransform) * world2local;
-      modelTransform = parentTransform * node->transform;
-    }
 
     if (oprefab->idx != -1) {
       Object *reference = objPool.get(prefabs[oprefab->idx].obj);

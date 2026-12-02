@@ -69,6 +69,36 @@ static bool CenteredButton(const char *label) {
   return ImGui::Button(label);
 }
 
+static void DragVec3(float width, const char *invisilabel, float *vec3) {
+  ImGui::PushID(invisilabel);
+  ImVec2 tmp = ImGui::GetCursorPos();
+  ImGui::SetNextItemWidth(width / 3.0);
+  ImGui::PushStyleColor(ImGuiCol_FrameBg, 0xff0000aa);
+  ImGui::DragFloat("##drag_1", vec3,
+                   Scene::use_snapping ? Scene::snapping[0] : 0.01, -FLT_MAX,
+                   FLT_MAX, "x: %0.3f");
+  ImGui::PopStyleColor(1);
+  ImGui::SetCursorPos(ImVec2(tmp.x + (width / 3.0), tmp.y));
+
+  tmp = ImGui::GetCursorPos();
+  ImGui::SetNextItemWidth(width / 3.0);
+  ImGui::PushStyleColor(ImGuiCol_FrameBg, 0xff00aa00);
+  ImGui::DragFloat("##drag_2", vec3 + 1,
+                   Scene::use_snapping ? Scene::snapping[0] : 0.01, -FLT_MAX,
+                   FLT_MAX, "y: %0.3f");
+  ImGui::PopStyleColor(1);
+  ImGui::SetCursorPos(ImVec2(tmp.x + (width / 3.0), tmp.y));
+
+  ImGui::SetNextItemWidth(width / 3.0);
+  ImGui::SetCursorPos(ImVec2(tmp.x + (width / 3.0), tmp.y));
+  ImGui::PushStyleColor(ImGuiCol_FrameBg, 0xffaa0000);
+  ImGui::DragFloat("##drag_3", vec3 + 2,
+                   Scene::use_snapping ? Scene::snapping[0] : 0.01, -FLT_MAX,
+                   FLT_MAX, "z: %0.3f");
+  ImGui::PopStyleColor(1);
+  ImGui::PopID();
+}
+
 void InputAllignedText(const char *text, float height = 22) {
   int textw = ImGui::CalcTextSize(text).x;
   ImGui::Dummy(ImVec2(textw, height));
@@ -647,9 +677,19 @@ void App::draw_object_tree(Object *node, int idx, bool is_descendant) {
     }
 
     ImGui::SeparatorText("inne");
-    if (ImGui::Selectable("dodaj jako gotowiec")) {
+    if (ImGui::Selectable("wytnij jako gotowiec")) {
       selected_scene->prefabs.push_back(
           Scene::Prefab{.obj = node->toHandle(idx)});
+      if (Object *parent = selected_scene->objPool.get(node->parent)) {
+        int i = 0;
+        for (int16_t child : parent->children) {
+          if (child == node->toHandle(idx).idx) {
+            parent->children.erase(parent->children.begin() + i);
+            break;
+          }
+          i++;
+        }
+      }
     }
     ImGui::SeparatorText("dodaj");
     add_element_items_gui();
@@ -760,6 +800,16 @@ void App::draw_gui() {
       IconMenuItem(6, "      (alt+F) Załaduj teksturę");
       ImGui::Separator();
 
+      if (selected_scene) {
+        Scene::Prefab &current_prefab =
+            selected_scene->prefabs[selected_scene->current_prefab];
+        if (selected_scene->objPool.get(current_prefab.obj)) {
+          ImGui::Button(ICON_FA_MOBILE_BUTTON " zaktualizuj gotowiec",
+                        ImVec2(ImGui::GetContentRegionAvail().x, 22));
+          current_prefab.gen++;
+        }
+      }
+
       ImGui::Checkbox("      Osi względne do objektu",
                       &Scene::use_local_coords);
       AddIconToDrawlist(2, ImVec2(24, 0));
@@ -859,6 +909,7 @@ void App::draw_gui() {
 
       ImGui::SetCursorPos(ImVec2(0, 25));
       if (ImGui::BeginTabBar("scene_tab")) {
+        previously_selected_scene = selected_scene;
         selected_scene_idx = nullptr;
         for (auto &[name, scene] : scenes) {
           if (ImGui::BeginTabItem(name.c_str(), NULL,
@@ -884,6 +935,12 @@ void App::draw_gui() {
 
             ImGuizmo::SetDrawlist(drawlist);
             ImGuizmo::SetRect(imTL.x, imTL.y, imBR.x - imTL.x, imBR.y - imTL.y);
+
+            if (previously_selected_scene != selected_scene) {
+              std::string s = std::string("Reaktory - scena '") +
+                              selected_scene->get_name() + "'";
+              render.SetWindowTitle(s.c_str());
+            }
 
             // moved this up bc otherwise the guizmo would be covered by scene
             // canvas
@@ -974,6 +1031,7 @@ void App::draw_gui() {
           if (ImGui::Selectable(prefab_obj->name.c_str(),
                                 i == selected_scene->current_prefab)) {
             selected_scene->current_prefab = i;
+            selected_scene->selected_object = objH{.gen = 0, .idx = -1};
           }
           ImGui::PopID();
         }
@@ -1016,7 +1074,7 @@ void App::draw_gui() {
 
       Scene::Prefab &current_prefab =
           selected_scene->prefabs[selected_scene->current_prefab];
-      if (selected_scene->selected_object == current_prefab.obj) {
+      if (selected_scene->objPool.get(current_prefab.obj)) {
         if (ImGui::Button(ICON_FA_MOBILE_BUTTON " zaktualizuj gotowiec",
                           ImVec2(ImGui::GetContentRegionAvail().x, 22)))
           current_prefab.gen++;
@@ -1104,16 +1162,24 @@ void App::draw_gui() {
           ImGuizmo::DecomposeMatrixToComponents(glm::value_ptr(world2local),
                                                 translation, rotation, scale);
 
+          ImGui::Dummy(ImVec2(0, 0));
+
           ImGui::SetCursorPosX(8);
-          ImGui::PushStyleColor(ImGuiCol_FrameBg, ImU32(0xff0000ff));
-          ImGui::DragFloat3("pozycja", translation);
+          InputAllignedText("pozycja");
+          ImGui::SameLine();
+          DragVec3(ImGui::GetContentRegionAvail().x - 8, "##drag_translation",
+                   translation);
+
           ImGui::SetCursorPosX(8);
-          ImGui::PushStyleColor(ImGuiCol_FrameBg, ImU32(0xff00ff00));
-          ImGui::DragFloat3("obrót", rotation);
+          InputAllignedText("obrót    ");
+          ImGui::SameLine();
+          DragVec3(ImGui::GetContentRegionAvail().x - 8, "##drag_rotation",
+                   rotation);
+
           ImGui::SetCursorPosX(8);
-          ImGui::PushStyleColor(ImGuiCol_FrameBg, ImU32(0xffff0000));
-          ImGui::DragFloat3("skala", scale);
-          ImGui::PopStyleColor(3);
+          InputAllignedText("skala    ");
+          ImGui::SameLine();
+          DragVec3(ImGui::GetContentRegionAvail().x - 8, "##drag_scale", scale);
 
           ImGuizmo::RecomposeMatrixFromComponents(translation, rotation, scale,
                                                   glm::value_ptr(world2local));

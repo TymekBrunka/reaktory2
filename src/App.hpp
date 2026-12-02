@@ -86,6 +86,7 @@ private:
   const std::string *selected_scene_idx = nullptr;
   Scene *scene_to_be_selected = nullptr;
   Scene *selected_scene = nullptr;
+  Scene *previously_selected_scene = nullptr;
   std::unordered_map<std::string, Scene, string_hash, std::equal_to<>> scenes;
 
   void draw_gui();
