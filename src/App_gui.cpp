@@ -1378,7 +1378,7 @@ void App::draw_gui() {
     filter.Draw("##Wybierz model");
 
     int i = 1;
-    const void *el = nullptr;
+    static const void *el = nullptr;
     ImGui::BeginChild("###modele_child");
     for (const auto &[name, model] : selected_scene->resMan.GetModelsMap()) {
       if (filter.PassFilter(name.c_str()))
@@ -1524,7 +1524,7 @@ void App::draw_gui() {
                       ImGuiChildFlags_AutoResizeY);
 
     int i = 1;
-    const void *el = nullptr;
+    static const void *el = nullptr;
     for (const auto &[name, sheet] : selected_scene->get_sheets()) {
       if (ImGui::Selectable(name.c_str(),
                             name == selected_scene->selected_sheet)) {
@@ -1533,13 +1533,18 @@ void App::draw_gui() {
 
       if (el == &name || el == nullptr) {
         if (ImGui::BeginPopupContextItem("table_ctx")) {
+          std::cout << name << " : "
+                    << (el ? ((std::string *)el)->c_str() : "(null)") << "\n";
           el = &name;
           ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
           ImGui::PushID(i);
           if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
+
+            std::cerr << "deleting sheet " << name << "\n";
+
             try {
               std::filesystem::remove_all(selected_scene->get_folder() /
-                                          "excel_sheets" / name);
+                                          "excel_sheets" / (name + ".xlsx"));
             } catch (std::filesystem::filesystem_error &err) {
               std::string path1 = err.path1().string();
               Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
