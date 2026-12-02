@@ -5,6 +5,7 @@
 #include <fstream>
 #include <functional>
 #include <memory>
+#include <string>
 #include <utility>
 #include <variant>
 namespace FileUtils {
@@ -73,7 +74,8 @@ public:
             std::get_if<std::filesystem::path>(&Path)) {
       return *paf;
     } else {
-      return std::filesystem::path{std::get<std::string>(Path)};
+      std::string *str = (std::string *)std::get_if<std::string>(&Path);
+      return std::filesystem::path{std::u8string(str->begin(), str->end())};
     }
   }
 
@@ -86,7 +88,8 @@ public:
   inline std::string to_string() const {
     if (const std::filesystem::path *path_ =
             std::get_if<std::filesystem::path>(&Path)) {
-      return path_->string();
+      std::u8string str = path_->u8string();
+      return std::string(str.begin(), str.end());
     } else {
       return std::get<std::string>(Path);
     }

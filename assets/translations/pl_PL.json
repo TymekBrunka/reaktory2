@@ -9,6 +9,7 @@
   "MSG_GENERIC_OPEN_ERROR": ["Nie można otworzyć pliku '{}'."],
   "MSG_GENERIC_READ_ERROR": ["Nie można odczytać pliku '{}'."],
   "MSG_GENERIC_WRITE_ERROR": ["Nie można zapisać pliku '{}'."],
+  "MSG_GENERIC_COPY_ERROR": ["Nie można skopiwać pliku '{}' do '{}'."],
   "MSG_GENERIC_DELETE_ERROR": ["Nie można usunąć pliku '{}'."],
   "MSG_GENERIC_DIR_DELETE_ERROR": ["Nie można usunąć folderu '{}'."],
 

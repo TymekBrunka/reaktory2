@@ -7,6 +7,8 @@
 #include <OpenXLSX.hpp>
 #include <Sheet.hpp>
 #include <ctime>
+#include <exception>
+#include <expected>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -95,7 +97,12 @@ std::expected<Sheet, bool> ReadXLSXfile(const std::filesystem::path &path_,
 
   OpenXLSX::XLDocument doc;
   std::u8string str = path_.u8string();
-  doc.open(std::string(str.begin(), str.end()));
+  try {
+    doc.open(std::string(str.begin(), str.end()));
+  } catch (std::exception &err) {
+    std::cerr << "error while loading excel workbook: " << err.what() << "\n";
+    return std::unexpected(false);
+  }
   std::vector<datetime_identity> datetime_ids;
   Sheet sheet{.idx = sheetidx};
 

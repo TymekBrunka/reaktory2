@@ -374,7 +374,7 @@ void App::add_model() {
   for (const auto &model : models_to_load) {
     auto e1 = selected_scene->resMan.ImportModel(
         FileUtils::RealFs{std::filesystem::path{}},
-        std::filesystem::path{model});
+        FileUtils::path(model).to_fs());
   }
 }
 
@@ -388,7 +388,7 @@ void App::add_texture() {
   for (const auto &texture : textures_to_load) {
     auto e1 = selected_scene->resMan.ImportTexture(
         FileUtils::RealFs{std::filesystem::path{}},
-        std::filesystem::path{texture});
+        FileUtils::path(texture).to_fs());
   }
 }
 

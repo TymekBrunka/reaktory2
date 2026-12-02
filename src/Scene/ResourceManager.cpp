@@ -3,6 +3,7 @@
 #include "Renderer.hpp"
 #include <ResourceManager.hpp>
 #include <iostream>
+#include <string>
 
 // ResourceManager::ResourceManager(const std::filesystem::path &folder_) {
 // }
@@ -45,6 +46,7 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
     return std::unexpected(-2);
 
   std::string filename = filepath.filename().to_string();
+  std::u8string u8fn = std::u8string(filename.begin(), filename.end());
   if (!allow_reload)
     if (models.find(filename) != models.end())
       return &models.find(filename)->second;
@@ -55,7 +57,7 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
 
   if (do_copy_files) {
     auto &model_ = model.value();
-    std::filesystem::create_directory(folder / "models" / filename);
+    std::filesystem::create_directory(folder / "models" / u8fn);
 
     if (filename.ends_with(".obj")) {
       const std::string fp = filepath.to_string();
@@ -88,10 +90,12 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
         }
       }
 
+      std::string mtl_name = filename.substr(0, filename.size() - 4) + ".mtl";
       auto err = FileUtils::WriteFileIfNotExists(
-          folder / "models" / filename /
-              (filename.substr(0, filename.size() - 4) + ".mtl"),
+          folder / "models" / u8fn /
+              std::u8string(mtl_name.begin(), mtl_name.end()),
           res_blob.value().data, res_blob.value().length);
+
       if (!err.has_value()) {
         Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
                  err.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
@@ -131,7 +135,9 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
         }
       } else {
         auto err = FileUtils::WriteFileIfNotExists(
-            folder / "models" / filename / matdata->diffuse1,
+            folder / "models" / u8fn /
+                std::u8string(matdata->diffuse1.begin(),
+                              matdata->diffuse1.end()),
             res_blob.value().data, res_blob.value().length);
         if (!err.has_value()) {
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
@@ -143,7 +149,7 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
     }
   }
 
-  ManagedModel mmodel {};
+  ManagedModel mmodel{};
   mmodel.model = std::move(model.value());
   populateTexturesFromModel(mmodel.model, mmodel, filename, textures);
 
@@ -242,8 +248,9 @@ ResourceManager::ImportTexture(const FileUtils::Fs &fs,
   if (do_copy_files) {
     FileUtils::ReadResult blob = FileUtils::ReadFile(filepath).value();
     std::filesystem::create_directory(folder / "textures");
-    auto e1 = FileUtils::WriteFile(folder / "textures" / filename, blob.data,
-                                   blob.length);
+    auto e1 = FileUtils::WriteFile(
+        folder / "textures" / std::u8string(filename.begin(), filename.end()),
+        blob.data, blob.length);
   }
 
   return res_img.value();
@@ -281,8 +288,9 @@ ResourceManager::ImportTexture(const FileUtils::Fs &fs,
   if (do_copy_files) {
     FileUtils::ReadResult blob = FileUtils::ReadFile(filepath).value();
     std::filesystem::create_directory(folder / "textures");
-    auto e1 = FileUtils::WriteFile(folder / "textures" / filename, blob.data,
-                                   blob.length);
+    auto e1 = FileUtils::WriteFile(
+        folder / "textures" / std::u8string(filename.begin(), filename.end()),
+        blob.data, blob.length);
   }
 
   return res_img.value();

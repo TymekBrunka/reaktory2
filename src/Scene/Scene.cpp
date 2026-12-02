@@ -8,8 +8,10 @@
 #include "glm/matrix.hpp"
 #include "images.h"
 #include "images_bigger.h"
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <expected>
 #include <filesystem>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -227,6 +229,23 @@ bool Scene::create_folder_structure(const std::u8string &name,
   return true;
 }
 
+std::expected<bool, bool> Scene::load_sheet(const std::filesystem::path &path) {
+  auto sheet_res = ReadXLSXfile(path, ++next_sheet_idx);
+  if (sheet_res.has_value()) {
+    auto &sheet = sheet_res.value();
+    for (int i = 0; i < sheet.headers.size(); i++) {
+      auto it = sampler.headers.find(sheet.headers[i]);
+      if (it != sampler.headers.end()) {
+        sheet.sheet2sampler[i] = it->second;
+      }
+    }
+    std::u8string str = path.stem().u8string();
+    sheets[std::string(str.begin(), str.end())] = sheet;
+    return true;
+  }
+  return std::unexpected(sheet_res.error());
+}
+
 Scene::Scene(const std::string &name) {
   this->name = name;
   std::u8string name_ = std::u8string(name.begin(), name.end());
@@ -241,6 +260,7 @@ Scene::Scene(const std::string &name) {
            std::make_format_args(name));
 
   resMan = std::move(ResourceManager{current_folder});
+  resMan.do_copy_files = false;
 
   init_lua(&L);
   add_lua(L);
@@ -333,19 +353,10 @@ Scene::Scene(const std::string &name) {
        std::filesystem::directory_iterator(current_folder / "excel_sheets")) {
     if (std::filesystem::is_regular_file(ent.path())) {
       std::cerr << "loading " << ent.path() << "\n";
-      auto sheet_res = ReadXLSXfile(ent.path(), ++next_sheet_idx);
-      if (sheet_res.has_value()) {
-        auto &sheet = sheet_res.value();
-        for (int i = 0; i < sheet.headers.size(); i++) {
-          auto it = sampler.headers.find(sheet.headers[i]);
-          if (it != sampler.headers.end()) {
-            sheet.sheet2sampler[i] = it->second;
-          }
-        }
-        sheets[ent.path().stem().string()] = sheet;
-      }
+      auto e1 = load_sheet(ent.path());
     }
   }
+  resMan.do_copy_files = true;
 
   if (!load())
     throw std::runtime_error("");
@@ -1228,22 +1239,35 @@ bool Scene::save() {
     }
   }
 
-  char *json_string =
-      yyjson_mut_write(doc, YYJSON_WRITE_PRETTY_TWO_SPACES, NULL);
+  yyjson_write_err jsonerr;
+  size_t json_string_len;
+  char *json_string = yyjson_mut_write_opts(doc, YYJSON_WRITE_PRETTY_TWO_SPACES,
+                                            NULL, &json_string_len, &jsonerr);
+  if (!json_string) {
+    int pos = 0;
+    Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene", TL(MSG_PARSING_JSON_ERROR),
+             std::make_format_args(jsonerr.msg, jsonerr.code, pos));
+    return false;
+  }
   yyjson_mut_doc_free(doc);
   // std::cerr << json_string << "\n";
 
+  if (json_string_len == 0)
+    return false;
   auto res_fs = FileUtils::WriteFile(current_folder / "scene.json", json_string,
-                                     strlen(json_string));
+                                     json_string_len);
+
   if (!res_fs.has_value()) {
     std::string path = (current_folder / "scene.json").string();
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
              res_fs.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
                                   : TL(MSG_GENERIC_WRITE_ERROR),
              std::make_format_args(path));
+    free(json_string);
     return false;
   }
 
+  free(json_string);
   return true;
 }
 

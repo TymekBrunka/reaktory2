@@ -3,6 +3,7 @@
 #include <Renderer.hpp>
 #include <cstddef>
 #include <cstdint>
+#include <expected>
 #include <filesystem>
 #include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>
@@ -231,6 +232,8 @@ public:
   void rename(const std::string &name);
   // void updateSkybox(Renderer::rCubeMap skybox);
   bool save();
+
+  std::expected<bool, bool> load_sheet(const std::filesystem::path &path);
 
   bool load();
 };

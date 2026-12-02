@@ -1,5 +1,7 @@
+#include "imgui.h"
 #include <App.hpp>
 #include <FileUtils.hpp>
+#include <string>
 
 void App::draw_popup() {
   static char name_buffer[200] = {0};
@@ -14,12 +16,15 @@ void App::draw_popup() {
     if (ImGui::BeginPopupModal("Nowa scena", NULL,
                                ImGuiWindowFlags_AlwaysAutoResize)) {
 
-      ImGui::InputText("Nazwa sceny", name_buffer, 200);
-      if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+      if (ImGui::IsKeyPressed(ImGuiKey_Escape) || ImGui::Button("x")) {
         memset(name_buffer, 0, 200);
         ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
         current_modal = nullptr;
+        break;
       }
+
+      ImGui::InputText("Nazwa sceny", name_buffer, 200);
 
       if (ImGui::IsKeyPressed(ImGuiKey_Enter)) {
         std::filesystem::path path =
@@ -39,9 +44,12 @@ void App::draw_popup() {
     if (ImGui::BeginPopupModal("Wybór sceny", NULL,
                                ImGuiWindowFlags_AlwaysAutoResize)) {
 
-      if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+      if (ImGui::IsKeyPressed(ImGuiKey_Escape) || ImGui::Button("x")) {
+        owned_string = std::string();
         ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
         current_modal = nullptr;
+        break;
       }
 
       if (ImGui::BeginCombo("Scena", owned_string.c_str())) {
@@ -70,6 +78,14 @@ void App::draw_popup() {
       }
 
       if (ImGui::Button("Otwórz")) {
+        if (!(std::filesystem::exists(
+                  std::u8string(owned_string.begin(), owned_string.end())) &&
+              std::filesystem::is_directory(
+                  std::u8string(owned_string.begin(), owned_string.end())))) {
+          ImGui::EndPopup();
+          break;
+        }
+
         if (!open_scene(owned_string.substr(
                 (FileUtils::APP_ROOT / "scenes").string().size() + 1))) {
           ImGui::EndPopup();

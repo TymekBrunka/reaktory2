@@ -21,6 +21,7 @@
 #include "Logging.hpp"
 
 #include <ImGuizmo.h>
+#include <string>
 #include <type_traits>
 
 extern ImGuizmo::OPERATION mCurrentGizmoOperation;
@@ -1519,6 +1520,30 @@ void App::draw_gui() {
   if (ImGui::Begin(ICON_FA_TABLE " Tabele") && selected_scene) {
     ImGui::Text(ICON_FA_TABLE " Tabele (%d)",
                 selected_scene->get_sheets().size());
+    ImGui::SameLine();
+    if (ImGui::Button(" + ")) {
+      std::vector<std::string> sheets_to_load = ipfd::open_file(
+          "Wybór arkuszy", "",
+          {"Arkusz excel (.xlsx)", "*.xlsx", "Wszystkie pliki", "*"},
+          ipfd::opt::multiselect);
+
+      for (const auto &wbook : sheets_to_load) {
+        std::filesystem::path path = std::u8string(wbook.begin(), wbook.end());
+        auto e1 = selected_scene->load_sheet(path);
+
+        try {
+          std::filesystem::copy(path, selected_scene->get_folder() /
+                                          "excel_sheets" / path.filename());
+        } catch (std::filesystem::filesystem_error &err) {
+          std::string path1 = err.path1().string();
+          std::string path2 = err.path2().string();
+          Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+                   TL(MSG_GENERIC_COPY_ERROR),
+                   std::make_format_args(path1, path2));
+        }
+      }
+    }
+
     ImVec2 wsize = ImGui::GetWindowSize();
     ImGui::BeginChild("sheets_child_tabs", ImVec2(wsize.x - 16, 0),
                       ImGuiChildFlags_AutoResizeY);
@@ -1533,8 +1558,6 @@ void App::draw_gui() {
 
       if (el == &name || el == nullptr) {
         if (ImGui::BeginPopupContextItem("table_ctx")) {
-          std::cout << name << " : "
-                    << (el ? ((std::string *)el)->c_str() : "(null)") << "\n";
           el = &name;
           ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
           ImGui::PushID(i);
@@ -1543,8 +1566,9 @@ void App::draw_gui() {
             std::cerr << "deleting sheet " << name << "\n";
 
             try {
-              std::filesystem::remove_all(selected_scene->get_folder() /
-                                          "excel_sheets" / (name + ".xlsx"));
+              std::filesystem::remove_all(
+                  selected_scene->get_folder() / "excel_sheets" /
+                  (std::u8string(name.begin(), name.end()) + u8".xlsx"));
             } catch (std::filesystem::filesystem_error &err) {
               std::string path1 = err.path1().string();
               Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
@@ -1575,7 +1599,8 @@ void App::draw_gui() {
     const auto sheet_ =
         selected_scene->get_sheets().find(selected_scene->selected_sheet);
 
-    if (sheet_ != selected_scene->get_sheets().end()) {
+    if (sheet_ != selected_scene->get_sheets().end() &&
+        selected_scene->sampler.headers.size() > 0) {
       const auto &sheet = sheet_->second;
       ImGui::Text(ICON_FA_TABLE " dane");
       ImVec2 region = ImGui::GetContentRegionAvail();

@@ -9,6 +9,7 @@
   "MSG_GENERIC_OPEN_ERROR": ["Can't open file '{}'."],
   "MSG_GENERIC_READ_ERROR": ["Can't read file '{}'."],
   "MSG_GENERIC_WRITE_ERROR": ["Can't save file '{}'."],
+  "MSG_GENERIC_COPY_ERROR": ["Can't copy file '{}' to '{}'."],
   "MSG_GENERIC_DELETE_ERROR": ["Can't delete file '{}'."],
   "MSG_GENERIC_DIR_DELETE_ERROR": ["Can't delete directory '{}'."],
 
