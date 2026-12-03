@@ -152,7 +152,8 @@ bool BeginCustomCombo2(ImVec2 *wpos, ImVec2 *wpos2, const char *label,
   ImGui::PopID();
   ImVec2 bpos = ImGui::GetItemRectMin();
   ImVec2 bpos2 = ImGui::GetItemRectMax();
-  drawlist->AddRectFilled(bpos, ImVec2(bpos.x + 16, bpos2.y), 0xFF54371E);
+  // drawlist->AddRectFilled(bpos, ImVec2(bpos.x + 16, bpos2.y), 0xFF54371E);
+  drawlist->AddRectFilled(bpos, ImVec2(bpos.x + 16, bpos2.y), 0xFF1E1754);
   drawlist->AddTriangleFilled(
       ImVec2(bpos.x + 4, bpos.y + 8), ImVec2(bpos.x + 12, bpos.y + 8),
       ImVec2(bpos.x + 8, bpos.y + 16), ImColor(255, 255, 255));

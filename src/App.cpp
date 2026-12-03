@@ -136,7 +136,7 @@ void App::adjustAccent(const float hs, const float ss, const float vs) {
       adjustHSV(colors[ImGuiCol_FrameBgHovered], hs, ss, vs);
   colors[ImGuiCol_FrameBgActive] =
       adjustHSV(colors[ImGuiCol_FrameBgActive], hs, ss, vs);
-  colors[ImGuiCol_TitleBg] = adjustHSV(colors[ImGuiCol_TitleBg], hs, ss, vs);
+  // colors[ImGuiCol_TitleBg] = adjustHSV(colors[ImGuiCol_TitleBg], hs, ss, vs);
   colors[ImGuiCol_TitleBgActive] =
       adjustHSV(colors[ImGuiCol_TitleBgActive], hs, ss, vs);
   colors[ImGuiCol_TitleBgCollapsed] =
@@ -167,16 +167,18 @@ void App::adjustAccent(const float hs, const float ss, const float vs) {
       adjustHSV(colors[ImGuiCol_HeaderHovered], hs, ss, vs);
   colors[ImGuiCol_HeaderActive] =
       adjustHSV(colors[ImGuiCol_HeaderActive], hs, ss, vs);
-  // colors[ImGuiCol_Separator] = adjustHSV(colors[ImGuiCol_Separator], hs, ss,
-  // vs); colors[ImGuiCol_SeparatorHovered] =
-  // adjustHSV(colors[ImGuiCol_SeparatorHovered], hs, ss, vs);
-  // colors[ImGuiCol_SeparatorActive] =
-  // adjustHSV(colors[ImGuiCol_SeparatorActive], hs, ss, vs);
-  // colors[ImGuiCol_ResizeGrip] = adjustHSV(colors[ImGuiCol_ResizeGrip], hs,
-  // ss, vs); colors[ImGuiCol_ResizeGripHovered] =
-  // adjustHSV(colors[ImGuiCol_ResizeGripHovered], hs, ss, vs);
-  // colors[ImGuiCol_ResizeGripActive] =
-  // adjustHSV(colors[ImGuiCol_ResizeGripActive], hs, ss, vs);
+  colors[ImGuiCol_Separator] =
+      adjustHSV(colors[ImGuiCol_Separator], hs, ss, vs);
+  colors[ImGuiCol_SeparatorHovered] =
+      adjustHSV(colors[ImGuiCol_SeparatorHovered], hs, ss, vs);
+  colors[ImGuiCol_SeparatorActive] =
+      adjustHSV(colors[ImGuiCol_SeparatorActive], hs, ss, vs);
+  colors[ImGuiCol_ResizeGrip] =
+      adjustHSV(colors[ImGuiCol_ResizeGrip], hs, ss, vs);
+  colors[ImGuiCol_ResizeGripHovered] =
+      adjustHSV(colors[ImGuiCol_ResizeGripHovered], hs, ss, vs);
+  colors[ImGuiCol_ResizeGripActive] =
+      adjustHSV(colors[ImGuiCol_ResizeGripActive], hs, ss, vs);
   // colors[ImGuiCol_InputTextCursor] =
   // adjustHSV(colors[ImGuiCol_InputTextCursor], hs, ss, vs);
   colors[ImGuiCol_TabHovered] =
@@ -261,9 +263,12 @@ bool App::init() {
   style.Colors[ImGuiCol_Border] = ImColor(0xFF353636);
   style.Colors[ImGuiCol_BorderShadow] = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
   style.Colors[ImGuiCol_PopupBg] = ImColor(0xFF231D1B);
-  style.Colors[ImGuiCol_TitleBg] = ImColor(0xFF1B1615);
+  // style.Colors[ImGuiCol_TitleBg] = ImColor(0xFF1B1615);
+  style.Colors[ImGuiCol_TitleBg] = ImColor(0xFF3C2F2A);
 
-  adjustAccent(0.2, 1, 0);
+  // adjustAccent(0.05, 0.95, 0.02);
+  adjustAccent(0.37, 1.2, -0.07);
+  // adjustAccent(0.72, 1, -0.2);
 
   if (!Scene::Init(render))
     return false;
