@@ -7,6 +7,7 @@
 #include "ResourceManager.hpp"
 #include "Scene.hpp"
 #include "Sheet.hpp"
+#include "glm/ext/quaternion_common.hpp"
 #include "glm/gtc/type_ptr.hpp"
 #include "imgui.h"
 #include "pfd/pfd.hpp"
@@ -730,6 +731,9 @@ void App::draw_object_tree(Object *node, int idx, bool is_descendant) {
           }
         }
 
+        obj->transform =
+            glm::inverse(node->current_parent_transform * node->transform) *
+            obj->current_parent_transform * obj->transform;
         node->children.push_back(object_to_drop.idx);
         obj->parent = node->toHandle(idx);
         object_to_drop.idx = -1;
@@ -771,7 +775,11 @@ void App::draw_object_tree(Object *node, int idx, bool is_descendant) {
   ImGui::Unindent(8);
   ImGui::PopID();
 
-  object_to_drop.idx = idx == 0 && !is_dragging ? -1 : object_to_drop.idx;
+  object_to_drop.idx =
+      idx == selected_scene->prefabs[selected_scene->current_prefab].obj.idx &&
+              !is_dragging
+          ? -1
+          : object_to_drop.idx;
 }
 
 void App::draw_gui() {
@@ -951,7 +959,6 @@ void App::draw_gui() {
             scene.updateMouseButtonState(mousebuttonL, mousebuttonR);
             scene.updateBodyMovement(movement_input);
             scene.resize({(int)sregion.x, (int)sregion.y});
-            scene.render(render);
             // drawlist->AddImage((ImTextureRef)scene.screen_canvas, imTL,
             // imBR,
             //                    ImVec2(0, 1), ImVec2(1, 0));
@@ -997,17 +1004,20 @@ void App::draw_gui() {
     }
   }
   ImGui::End();
+  if (selected_scene)
+    selected_scene->render(render);
 
   scene_to_be_selected = nullptr;
   if (ImGui::Begin(ICON_FA_CUBES " Scena") && selected_scene) {
     ImGui::Text(ICON_FA_CUBES " Sceny (%d)", scenes.size());
     ImVec2 wsize = ImGui::GetWindowSize();
-    ImGui::BeginChild("scena_child", ImVec2(wsize.x - 16, 70));
-    for (auto &[name, scene] : scenes) {
-      if (ImGui::Selectable(name.c_str(), &scene == selected_scene)) {
-        selected_scene_idx = &name;
-        selected_scene = &scene;
-        scene_to_be_selected = &scene;
+    if (ImGui::BeginChild("scena_child", ImVec2(wsize.x - 16, 70))) {
+      for (auto &[name, scene] : scenes) {
+        if (ImGui::Selectable(name.c_str(), &scene == selected_scene)) {
+          selected_scene_idx = &name;
+          selected_scene = &scene;
+          scene_to_be_selected = &scene;
+        }
       }
     }
     ImGui::EndChild();
@@ -1055,8 +1065,9 @@ void App::draw_gui() {
 
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
     if (selected_scene->objPool.get(root)) {
-      ImGui::BeginChild(1);
-      draw_object_tree(selected_scene->objPool.get(root), root.idx);
+      if (ImGui::BeginChild(1)) {
+        draw_object_tree(selected_scene->objPool.get(root), root.idx);
+      }
       ImGui::EndChild();
     } else
       selected_scene->current_prefab = 0;
@@ -1446,51 +1457,52 @@ void App::draw_gui() {
 
     int i = 1;
     static const void *el = nullptr;
-    ImGui::BeginChild("###modele_child");
-    for (const auto &[name, model] : selected_scene->resMan.GetModelsMap()) {
-      if (filter.PassFilter(name.c_str()))
-        if (ImGui::Selectable(name.c_str(), false)) {
-          selected_scene->objPool.add_model_node(
-              selected_scene->resMan, selected_scene->selected_object, name);
-        }
+    if (ImGui::BeginChild("###modele_child")) {
+      for (const auto &[name, model] : selected_scene->resMan.GetModelsMap()) {
+        if (filter.PassFilter(name.c_str()))
+          if (ImGui::Selectable(name.c_str(), false)) {
+            selected_scene->objPool.add_model_node(
+                selected_scene->resMan, selected_scene->selected_object, name);
+          }
 
-      if (el == &name || el == nullptr) {
-        if (ImGui::BeginPopupContextItem("textures_ctx")) {
-          el = &name;
-          ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
-          ImGui::PushID(i);
-          if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
-            auto &modmap = selected_scene->resMan.GetModelsMap();
+        if (el == &name || el == nullptr) {
+          if (ImGui::BeginPopupContextItem("models_ctx")) {
+            el = &name;
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
+            ImGui::PushID(i);
+            if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
+              auto &modmap = selected_scene->resMan.GetModelsMap();
 
-            std::cerr << "deleting model " << name << "\n";
+              std::cerr << "deleting model " << name << "\n";
 
-            try {
-              std::filesystem::remove_all(selected_scene->get_folder() /
-                                          "models" / name);
-            } catch (std::filesystem::filesystem_error &err) {
-              std::string path1 = err.path1().string();
-              Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                       TL(MSG_GENERIC_DIR_DELETE_ERROR),
-                       std::make_format_args(path1));
+              try {
+                std::filesystem::remove_all(selected_scene->get_folder() /
+                                            "models" / name);
+              } catch (std::filesystem::filesystem_error &err) {
+                std::string path1 = err.path1().string();
+                Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+                         TL(MSG_GENERIC_DIR_DELETE_ERROR),
+                         std::make_format_args(path1));
+              }
+              ((std::remove_const<std::remove_reference<
+                    decltype(modmap)>::type>::type *)&modmap)
+                  ->erase(modmap.find(name));
+              el = nullptr;
+              ImGui::CloseCurrentPopup();
+              ImGui::PopID();
+              ImGui::PopStyleVar(1);
+              ImGui::EndPopup();
+              // ImGui::EndChild();
+              break;
             }
-            ((std::remove_const<
-                 std::remove_reference<decltype(modmap)>::type>::type *)&modmap)
-                ->erase(modmap.find(name));
-            el = nullptr;
-            ImGui::CloseCurrentPopup();
             ImGui::PopID();
             ImGui::PopStyleVar(1);
             ImGui::EndPopup();
-            // ImGui::EndChild();
-            break;
-          }
-          ImGui::PopID();
-          ImGui::PopStyleVar(1);
-          ImGui::EndPopup();
-        } else
-          el = nullptr;
+          } else
+            el = nullptr;
+        }
+        i++;
       }
-      i++;
     }
     ImGui::EndChild();
   }
@@ -1518,66 +1530,67 @@ void App::draw_gui() {
     ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
     filter.Draw("##Wybierz obraz");
 
-    ImGui::BeginChild("###textury_child");
-    int i = 1;
-    static const void *el = nullptr;
-    float w_width = ImGui::GetWindowSize().x;
-    float width_accumulator = 0;
-    ImVec2 image_size = ImVec2(50, 50);
-    for (const auto &[name, texture] :
-         selected_scene->resMan.GetTexturesMap()) {
+    if (ImGui::BeginChild("###textury_child")) {
+      int i = 1;
+      static const void *el = nullptr;
+      float w_width = ImGui::GetWindowSize().x;
+      float width_accumulator = 0;
+      ImVec2 image_size = ImVec2(50, 50);
+      for (const auto &[name, texture] :
+           selected_scene->resMan.GetTexturesMap()) {
 
-      if (!filter.PassFilter(name.c_str()))
-        continue;
+        if (!filter.PassFilter(name.c_str()))
+          continue;
 
-      ImGui::ImageButton(name.c_str(), (ImTextureRef)texture, image_size,
-                         ImVec2(0, 1), ImVec2(1, 0));
+        ImGui::ImageButton(name.c_str(), (ImTextureRef)texture, image_size,
+                           ImVec2(0, 1), ImVec2(1, 0));
 
-      if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNone))
-        ImGui::SetTooltip("%s", name.c_str());
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNone))
+          ImGui::SetTooltip("%s", name.c_str());
 
-      if (el == &name || el == nullptr) {
-        if (ImGui::BeginPopupContextItem("textures_ctx")) {
-          el = &name;
-          ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
-          ImGui::PushID(i);
-          if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
-            auto &texmap = selected_scene->resMan.GetTexturesMap();
+        if (el == &name || el == nullptr) {
+          if (ImGui::BeginPopupContextItem("textures_ctx")) {
+            el = &name;
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
+            ImGui::PushID(i);
+            if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
+              auto &texmap = selected_scene->resMan.GetTexturesMap();
 
-            std::cerr << "deleting texture " << name << "\n";
+              std::cerr << "deleting texture " << name << "\n";
 
-            try {
-              std::filesystem::remove_all(selected_scene->get_folder() /
-                                          "textures" / name);
-            } catch (std::filesystem::filesystem_error &err) {
-              std::string path1 = err.path1().string();
-              Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                       TL(MSG_GENERIC_DELETE_ERROR),
-                       std::make_format_args(path1));
+              try {
+                std::filesystem::remove_all(selected_scene->get_folder() /
+                                            "textures" / name);
+              } catch (std::filesystem::filesystem_error &err) {
+                std::string path1 = err.path1().string();
+                Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+                         TL(MSG_GENERIC_DELETE_ERROR),
+                         std::make_format_args(path1));
+              }
+              ((std::remove_const<std::remove_reference<
+                    decltype(texmap)>::type>::type *)&texmap)
+                  ->erase(texmap.find(name));
+              el = nullptr;
+              ImGui::CloseCurrentPopup();
+              ImGui::PopID();
+              ImGui::PopStyleVar(1);
+              ImGui::EndPopup();
+              // ImGui::EndChild();
+              break;
             }
-            ((std::remove_const<
-                 std::remove_reference<decltype(texmap)>::type>::type *)&texmap)
-                ->erase(texmap.find(name));
-            el = nullptr;
-            ImGui::CloseCurrentPopup();
             ImGui::PopID();
             ImGui::PopStyleVar(1);
             ImGui::EndPopup();
-            // ImGui::EndChild();
-            break;
-          }
-          ImGui::PopID();
-          ImGui::PopStyleVar(1);
-          ImGui::EndPopup();
-        } else
-          el = nullptr;
-      }
+          } else
+            el = nullptr;
+        }
 
-      width_accumulator += image_size.x + 12;
-      if (width_accumulator + image_size.x + 12 < w_width - 8)
-        ImGui::SameLine();
-      else
-        width_accumulator = 0;
+        width_accumulator += image_size.x + 12;
+        if (width_accumulator + image_size.x + 12 < w_width - 8)
+          ImGui::SameLine();
+        else
+          width_accumulator = 0;
+      }
     }
     ImGui::EndChild();
   }
@@ -1611,53 +1624,54 @@ void App::draw_gui() {
     }
 
     ImVec2 wsize = ImGui::GetWindowSize();
-    ImGui::BeginChild("sheets_child_tabs", ImVec2(wsize.x - 16, 0),
-                      ImGuiChildFlags_AutoResizeY);
+    if (ImGui::BeginChild("sheets_child_tabs", ImVec2(wsize.x - 16, 0),
+                          ImGuiChildFlags_AutoResizeY)) {
 
-    int i = 1;
-    static const void *el = nullptr;
-    for (const auto &[name, sheet] : selected_scene->get_sheets()) {
-      if (ImGui::Selectable(name.c_str(),
-                            name == selected_scene->selected_sheet)) {
-        selected_scene->selected_sheet = name;
-      }
+      int i = 1;
+      static const void *el = nullptr;
+      for (const auto &[name, sheet] : selected_scene->get_sheets()) {
+        if (ImGui::Selectable(name.c_str(),
+                              name == selected_scene->selected_sheet)) {
+          selected_scene->selected_sheet = name;
+        }
 
-      if (el == &name || el == nullptr) {
-        if (ImGui::BeginPopupContextItem("table_ctx")) {
-          el = &name;
-          ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
-          ImGui::PushID(i);
-          if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
+        if (el == &name || el == nullptr) {
+          if (ImGui::BeginPopupContextItem("table_ctx")) {
+            el = &name;
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 4));
+            ImGui::PushID(i);
+            if (ImGui::Selectable(ICON_FA_TRASH_CAN " usuń")) {
 
-            std::cerr << "deleting sheet " << name << "\n";
+              std::cerr << "deleting sheet " << name << "\n";
 
-            try {
-              std::filesystem::remove_all(
-                  selected_scene->get_folder() / "excel_sheets" /
-                  (std::u8string(name.begin(), name.end()) + u8".xlsx"));
-            } catch (std::filesystem::filesystem_error &err) {
-              std::string path1 = err.path1().string();
-              Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                       TL(MSG_GENERIC_DELETE_ERROR),
-                       std::make_format_args(path1));
+              try {
+                std::filesystem::remove_all(
+                    selected_scene->get_folder() / "excel_sheets" /
+                    (std::u8string(name.begin(), name.end()) + u8".xlsx"));
+              } catch (std::filesystem::filesystem_error &err) {
+                std::string path1 = err.path1().string();
+                Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+                         TL(MSG_GENERIC_DELETE_ERROR),
+                         std::make_format_args(path1));
+              }
+              if (name == selected_scene->selected_sheet)
+                selected_scene->selected_sheet = "";
+              selected_scene->get_sheets().erase(
+                  selected_scene->get_sheets().find(name));
+              el = nullptr;
+              ImGui::CloseCurrentPopup();
+              ImGui::PopID();
+              ImGui::PopStyleVar(1);
+              ImGui::EndPopup();
+              // ImGui::EndChild();
+              break;
             }
-            if (name == selected_scene->selected_sheet)
-              selected_scene->selected_sheet = "";
-            selected_scene->get_sheets().erase(
-                selected_scene->get_sheets().find(name));
-            el = nullptr;
-            ImGui::CloseCurrentPopup();
             ImGui::PopID();
             ImGui::PopStyleVar(1);
             ImGui::EndPopup();
-            // ImGui::EndChild();
-            break;
-          }
-          ImGui::PopID();
-          ImGui::PopStyleVar(1);
-          ImGui::EndPopup();
-        } else
-          el = nullptr;
+          } else
+            el = nullptr;
+        }
       }
     }
     ImGui::EndChild();
@@ -1671,124 +1685,127 @@ void App::draw_gui() {
       ImGui::Text(ICON_FA_TABLE " dane");
       ImVec2 region = ImGui::GetContentRegionAvail();
       region.y -= 100;
-      ImGui::BeginChild(2, region);
-      ImGui::BeginTable(
-          selected_scene->selected_sheet.c_str(), sheet.headers.size(),
-          ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable |
-              ImGuiTableFlags_Hideable | ImGuiTableFlags_Borders |
-              ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY |
-              ImGuiTableFlags_SizingFixedFit);
+      if (ImGui::BeginChild(2, region)) {
+        if (ImGui::BeginTable(
+                selected_scene->selected_sheet.c_str(), sheet.headers.size(),
+                ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable |
+                    ImGuiTableFlags_Hideable | ImGuiTableFlags_Borders |
+                    ImGuiTableFlags_ScrollX | ImGuiTableFlags_ScrollY |
+                    ImGuiTableFlags_SizingFixedFit)) {
 
-      for (const auto header : sheet.headers) {
-        ImGui::TableSetupColumn(header.c_str());
-      }
-      ImGui::TableHeadersRow();
-      const CellValue *cv = sheet.data.data();
-      for (const auto &row : sheet.rows) {
-        static char dtbuf[20] = {0};
-        strftime(dtbuf, sizeof(dtbuf), "%Y-%m-%d %H:%M:%S", &row.time);
-        ImGui::TableNextRow();
-        ImGui::TableNextColumn();
-        if (ImGui::Selectable(dtbuf, false,
-                              ImGuiSelectableFlags_SpanAllColumns |
-                                  ImGuiSelectableFlags_AllowOverlap)) {
+          for (const auto header : sheet.headers) {
+            ImGui::TableSetupColumn(header.c_str());
+          }
+          ImGui::TableHeadersRow();
+          const CellValue *cv = sheet.data.data();
+          for (const auto &row : sheet.rows) {
+            static char dtbuf[20] = {0};
+            strftime(dtbuf, sizeof(dtbuf), "%Y-%m-%d %H:%M:%S", &row.time);
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            if (ImGui::Selectable(dtbuf, false,
+                                  ImGuiSelectableFlags_SpanAllColumns |
+                                      ImGuiSelectableFlags_AllowOverlap)) {
 
-          if (selected_scene->sampler.sheet_idx != sheet.idx) {
-            selected_scene->sampler.sheet_idx = sheet.idx;
-            int i = 0;
-            for (auto &hdr : selected_scene->sampler.sampler2sheet)
-              hdr = -1;
-            for (const auto &[sht, smp] : sheet.sheet2sampler) {
-              selected_scene->sampler.sampler2sheet[smp] = sht;
+              if (selected_scene->sampler.sheet_idx != sheet.idx) {
+                selected_scene->sampler.sheet_idx = sheet.idx;
+                int i = 0;
+                for (auto &hdr : selected_scene->sampler.sampler2sheet)
+                  hdr = -1;
+                for (const auto &[sht, smp] : sheet.sheet2sampler) {
+                  selected_scene->sampler.sampler2sheet[smp] = sht;
+                }
+              }
+
+              int i = 0;
+              for (auto &cell : selected_scene->sampler.values) {
+                int idx = selected_scene->sampler.sampler2sheet[i];
+                if (idx < 1) {
+                  cell = NullCell{};
+                } else {
+                  cell = sheet.data[row.offset + idx - 1];
+                }
+                i++;
+              }
+
+              selected_scene->sampler.emit_update = true;
+              selected_scene->sampler.width = sheet.width;
+              selected_scene->sampler.sheet_name = sheet_->first;
+              selected_scene->sampler.row = row;
+              selected_scene->sampler.ptr = sheet.data.data() + row.offset;
+            }
+            // ImGui::TextUnformatted(dtbuf);
+            for (int i = 0; i < sheet.width; i++) {
+              ImGui::TableNextColumn();
+              show_cell_value(cv);
+              cv++;
             }
           }
-
-          int i = 0;
-          for (auto &cell : selected_scene->sampler.values) {
-            int idx = selected_scene->sampler.sampler2sheet[i];
-            if (idx < 1) {
-              cell = NullCell{};
-            } else {
-              cell = sheet.data[row.offset + idx - 1];
-            }
-            i++;
-          }
-
-          selected_scene->sampler.emit_update = true;
-          selected_scene->sampler.width = sheet.width;
-          selected_scene->sampler.sheet_name = sheet_->first;
-          selected_scene->sampler.row = row;
-          selected_scene->sampler.ptr = sheet.data.data() + row.offset;
-        }
-        // ImGui::TextUnformatted(dtbuf);
-        for (int i = 0; i < sheet.width; i++) {
-          ImGui::TableNextColumn();
-          show_cell_value(cv);
-          cv++;
+          ImGui::EndTable();
         }
       }
-      ImGui::EndTable();
       ImGui::EndChild();
 
-      ImGui::BeginTable(
-          "##sheets##table_headers",
-          selected_scene->sampler.header_names.size(),
-          ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable |
-              ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollX |
-              ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit);
+      if (ImGui::BeginTable(
+              "##sheets##table_headers",
+              selected_scene->sampler.header_names.size(),
+              ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable |
+                  ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollX |
+                  ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit)) {
 
-      for (const auto header : selected_scene->sampler.header_names) {
-        ImGui::TableSetupColumn(header.c_str());
-      }
-      ImGui::TableHeadersRow();
-      ImGui::TableNextRow();
-      int j = 0;
-      auto sssheet =
-          selected_scene->get_sheets().find(selected_scene->sampler.sheet_name);
-      bool sheet_found = sssheet != selected_scene->get_sheets().end();
-      Sheet *ssheet = (Sheet *)&sssheet->second;
-
-      for (int hdr : selected_scene->sampler.sampler2sheet) {
-        ImGui::TableSetColumnIndex(j);
-        ImGui::PushID(j + 1);
-        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-        if (ImGui::BeginCombo(
-                "##sheets##table_header_combo",
-                sheet_found
-                    ? (hdr == -1 ? "(brak)" : ssheet->headers[hdr].c_str())
-                    : "(brak)")) {
-
-          if (ImGui::Selectable("(brak)", !sheet_found)) {
-            if (hdr != -1)
-              ssheet->sheet2sampler.erase(ssheet->sheet2sampler.find(hdr));
-            selected_scene->sampler.sampler2sheet[j] = -1;
-          }
-
-          if (sheet_found) {
-            int k = 0;
-            for (const std::string &sheethdr : ssheet->headers) {
-              if (ImGui::Selectable(sheethdr.c_str(), hdr == k)) {
-                ssheet->sheet2sampler[k] = j;
-                selected_scene->sampler.sampler2sheet[j] = k;
-              }
-              k++;
-            }
-          }
-          ImGui::EndCombo();
+        for (const auto header : selected_scene->sampler.header_names) {
+          ImGui::TableSetupColumn(header.c_str());
         }
-        ImGui::PopID();
-        j++;
-      }
+        ImGui::TableHeadersRow();
+        ImGui::TableNextRow();
+        int j = 0;
+        auto sssheet = selected_scene->get_sheets().find(
+            selected_scene->sampler.sheet_name);
+        bool sheet_found = sssheet != selected_scene->get_sheets().end();
+        Sheet *ssheet = (Sheet *)&sssheet->second;
 
-      j = 0;
-      ImGui::TableNextRow();
-      for (const auto &cv : selected_scene->sampler.values) {
-        ImGui::TableSetColumnIndex(j);
-        show_cell_value(&cv);
-        j++;
-      }
+        for (int hdr : selected_scene->sampler.sampler2sheet) {
+          ImGui::TableSetColumnIndex(j);
+          ImGui::PushID(j + 1);
+          ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+          if (ImGui::BeginCombo(
+                  "##sheets##table_header_combo",
+                  sheet_found
+                      ? (hdr == -1 ? "(brak)" : ssheet->headers[hdr].c_str())
+                      : "(brak)")) {
 
-      ImGui::EndTable();
+            if (ImGui::Selectable("(brak)", !sheet_found)) {
+              if (hdr != -1)
+                ssheet->sheet2sampler.erase(ssheet->sheet2sampler.find(hdr));
+              selected_scene->sampler.sampler2sheet[j] = -1;
+            }
+
+            if (sheet_found) {
+              int k = 0;
+              for (const std::string &sheethdr : ssheet->headers) {
+                if (ImGui::Selectable(sheethdr.c_str(), hdr == k)) {
+                  ssheet->sheet2sampler[k] = j;
+                  selected_scene->sampler.sampler2sheet[j] = k;
+                }
+                k++;
+              }
+            }
+            ImGui::EndCombo();
+          }
+          ImGui::PopID();
+          j++;
+        }
+
+        j = 0;
+        ImGui::TableNextRow();
+        for (const auto &cv : selected_scene->sampler.values) {
+          ImGui::TableSetColumnIndex(j);
+          show_cell_value(&cv);
+          j++;
+        }
+
+        ImGui::EndTable();
+      }
     }
   }
   ImGui::End();

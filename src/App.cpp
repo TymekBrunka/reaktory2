@@ -114,6 +114,126 @@ void App::init_logger() {
 // \\
 // [app statup] -----
 
+ImVec4 App::adjustHSV(const ImVec4 &Color, const float HueShift,
+                      const float SaturationScale, const float ValueShift) {
+  ImVec4 ResultColor = Color;
+  ImGui::ColorConvertRGBtoHSV(ResultColor.x, ResultColor.y, ResultColor.z,
+                              ResultColor.x, ResultColor.y, ResultColor.z);
+
+  ResultColor.x += HueShift;
+  ResultColor.y *= SaturationScale;
+  ResultColor.z += ValueShift;
+
+  ImGui::ColorConvertHSVtoRGB(ResultColor.x, ResultColor.y, ResultColor.z,
+                              ResultColor.x, ResultColor.y, ResultColor.z);
+  return ResultColor;
+}
+
+void App::adjustAccent(const float hs, const float ss, const float vs) {
+  ImVec4 *colors = ImGui::GetStyle().Colors;
+  colors[ImGuiCol_FrameBg] = adjustHSV(colors[ImGuiCol_FrameBg], hs, ss, vs);
+  colors[ImGuiCol_FrameBgHovered] =
+      adjustHSV(colors[ImGuiCol_FrameBgHovered], hs, ss, vs);
+  colors[ImGuiCol_FrameBgActive] =
+      adjustHSV(colors[ImGuiCol_FrameBgActive], hs, ss, vs);
+  colors[ImGuiCol_TitleBg] = adjustHSV(colors[ImGuiCol_TitleBg], hs, ss, vs);
+  colors[ImGuiCol_TitleBgActive] =
+      adjustHSV(colors[ImGuiCol_TitleBgActive], hs, ss, vs);
+  colors[ImGuiCol_TitleBgCollapsed] =
+      adjustHSV(colors[ImGuiCol_TitleBgCollapsed], hs, ss, vs);
+  colors[ImGuiCol_MenuBarBg] =
+      adjustHSV(colors[ImGuiCol_MenuBarBg], hs, ss, vs);
+  colors[ImGuiCol_ScrollbarBg] =
+      adjustHSV(colors[ImGuiCol_ScrollbarBg], hs, ss, vs);
+  colors[ImGuiCol_ScrollbarGrab] =
+      adjustHSV(colors[ImGuiCol_ScrollbarGrab], hs, ss, vs);
+  colors[ImGuiCol_ScrollbarGrabHovered] =
+      adjustHSV(colors[ImGuiCol_ScrollbarGrabHovered], hs, ss, vs);
+  colors[ImGuiCol_ScrollbarGrabActive] =
+      adjustHSV(colors[ImGuiCol_ScrollbarGrabActive], hs, ss, vs);
+  colors[ImGuiCol_CheckMark] =
+      adjustHSV(colors[ImGuiCol_CheckMark], hs, ss, vs);
+  colors[ImGuiCol_SliderGrab] =
+      adjustHSV(colors[ImGuiCol_SliderGrab], hs, ss, vs);
+  colors[ImGuiCol_SliderGrabActive] =
+      adjustHSV(colors[ImGuiCol_SliderGrabActive], hs, ss, vs);
+  colors[ImGuiCol_Button] = adjustHSV(colors[ImGuiCol_Button], hs, ss, vs);
+  colors[ImGuiCol_ButtonHovered] =
+      adjustHSV(colors[ImGuiCol_ButtonHovered], hs, ss, vs);
+  colors[ImGuiCol_ButtonActive] =
+      adjustHSV(colors[ImGuiCol_ButtonActive], hs, ss, vs);
+  colors[ImGuiCol_Header] = adjustHSV(colors[ImGuiCol_Header], hs, ss, vs);
+  colors[ImGuiCol_HeaderHovered] =
+      adjustHSV(colors[ImGuiCol_HeaderHovered], hs, ss, vs);
+  colors[ImGuiCol_HeaderActive] =
+      adjustHSV(colors[ImGuiCol_HeaderActive], hs, ss, vs);
+  // colors[ImGuiCol_Separator] = adjustHSV(colors[ImGuiCol_Separator], hs, ss,
+  // vs); colors[ImGuiCol_SeparatorHovered] =
+  // adjustHSV(colors[ImGuiCol_SeparatorHovered], hs, ss, vs);
+  // colors[ImGuiCol_SeparatorActive] =
+  // adjustHSV(colors[ImGuiCol_SeparatorActive], hs, ss, vs);
+  // colors[ImGuiCol_ResizeGrip] = adjustHSV(colors[ImGuiCol_ResizeGrip], hs,
+  // ss, vs); colors[ImGuiCol_ResizeGripHovered] =
+  // adjustHSV(colors[ImGuiCol_ResizeGripHovered], hs, ss, vs);
+  // colors[ImGuiCol_ResizeGripActive] =
+  // adjustHSV(colors[ImGuiCol_ResizeGripActive], hs, ss, vs);
+  // colors[ImGuiCol_InputTextCursor] =
+  // adjustHSV(colors[ImGuiCol_InputTextCursor], hs, ss, vs);
+  colors[ImGuiCol_TabHovered] =
+      adjustHSV(colors[ImGuiCol_TabHovered], hs, ss, vs);
+  colors[ImGuiCol_Tab] = adjustHSV(colors[ImGuiCol_Tab], hs, ss, vs);
+  colors[ImGuiCol_TabSelected] =
+      adjustHSV(colors[ImGuiCol_TabSelected], hs, ss, vs);
+  colors[ImGuiCol_TabSelectedOverline] =
+      adjustHSV(colors[ImGuiCol_TabSelectedOverline], hs, ss, vs);
+  colors[ImGuiCol_TabDimmed] =
+      adjustHSV(colors[ImGuiCol_TabDimmed], hs, ss, vs);
+  colors[ImGuiCol_TabDimmedSelected] =
+      adjustHSV(colors[ImGuiCol_TabDimmedSelected], hs, ss, vs);
+  colors[ImGuiCol_TabDimmedSelectedOverline] =
+      adjustHSV(colors[ImGuiCol_TabDimmedSelectedOverline], hs, ss, vs);
+  colors[ImGuiCol_DockingPreview] =
+      adjustHSV(colors[ImGuiCol_DockingPreview], hs, ss, vs);
+  colors[ImGuiCol_DockingEmptyBg] =
+      adjustHSV(colors[ImGuiCol_DockingEmptyBg], hs, ss, vs);
+  // colors[ImGuiCol_PlotLines] = adjustHSV(colors[ImGuiCol_PlotLines], hs, ss,
+  // vs); colors[ImGuiCol_PlotLinesHovered] =
+  // adjustHSV(colors[ImGuiCol_PlotLinesHovered], hs, ss, vs);
+  // colors[ImGuiCol_PlotHistogram] = adjustHSV(colors[ImGuiCol_PlotHistogram],
+  // hs, ss, vs); colors[ImGuiCol_PlotHistogramHovered] =
+  // adjustHSV(colors[ImGuiCol_PlotHistogramHovered], hs, ss, vs);
+  colors[ImGuiCol_TableHeaderBg] =
+      adjustHSV(colors[ImGuiCol_TableHeaderBg], hs, ss, vs);
+  colors[ImGuiCol_TableBorderStrong] =
+      adjustHSV(colors[ImGuiCol_TableBorderStrong], hs, ss, vs);
+  colors[ImGuiCol_TableBorderLight] =
+      adjustHSV(colors[ImGuiCol_TableBorderLight], hs, ss, vs);
+  colors[ImGuiCol_TableRowBg] =
+      adjustHSV(colors[ImGuiCol_TableRowBg], hs, ss, vs);
+  colors[ImGuiCol_TableRowBgAlt] =
+      adjustHSV(colors[ImGuiCol_TableRowBgAlt], hs, ss, vs);
+  // colors[ImGuiCol_TextLink] = adjustHSV(colors[ImGuiCol_TextLink], hs, ss,
+  // vs);
+  colors[ImGuiCol_TextSelectedBg] =
+      adjustHSV(colors[ImGuiCol_TextSelectedBg], hs, ss, vs);
+  // colors[ImGuiCol_TreeLines] = adjustHSV(colors[ImGuiCol_TreeLines], hs, ss,
+  // vs);
+  colors[ImGuiCol_DragDropTarget] =
+      adjustHSV(colors[ImGuiCol_DragDropTarget], hs, ss, vs);
+  colors[ImGuiCol_DragDropTargetBg] =
+      adjustHSV(colors[ImGuiCol_DragDropTargetBg], hs, ss, vs);
+  colors[ImGuiCol_UnsavedMarker] =
+      adjustHSV(colors[ImGuiCol_UnsavedMarker], hs, ss, vs);
+  colors[ImGuiCol_NavCursor] =
+      adjustHSV(colors[ImGuiCol_NavCursor], hs, ss, vs);
+  colors[ImGuiCol_NavWindowingHighlight] =
+      adjustHSV(colors[ImGuiCol_NavWindowingHighlight], hs, ss, vs);
+  colors[ImGuiCol_NavWindowingDimBg] =
+      adjustHSV(colors[ImGuiCol_NavWindowingDimBg], hs, ss, vs);
+  // colors[ImGuiCol_ModalWindowDimBg] =
+  // adjustHSV(colors[ImGuiCol_ModalWindowDimBg], hs, ss, vs);
+};
+
 bool App::init() {
   if (!init_translations()) {
     std::cerr << "Nie udało się załadować tłumaczeń\n";
@@ -133,6 +253,17 @@ bool App::init() {
 
   if (!render.init("Reaktory", {960, 540}))
     return false;
+
+  ImGui::GetStyle().Colors[ImGuiCol_WindowBg] =
+      ImVec4(0.06f, 0.07f, 0.08f, 0.94f);
+  auto &style = ImGui::GetStyle();
+  style.Colors[ImGuiCol_WindowBg] = ImColor(0xFF231D1B);
+  style.Colors[ImGuiCol_Border] = ImColor(0xFF353636);
+  style.Colors[ImGuiCol_BorderShadow] = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
+  style.Colors[ImGuiCol_PopupBg] = ImColor(0xFF231D1B);
+  style.Colors[ImGuiCol_TitleBg] = ImColor(0xFF1B1615);
+
+  adjustAccent(0.2, 1, 0);
 
   if (!Scene::Init(render))
     return false;

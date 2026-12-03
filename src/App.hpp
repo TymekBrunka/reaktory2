@@ -117,6 +117,12 @@ public:
   void AddIconToDrawlist(int idx, ImVec2 offset = ImVec2(0, 0),
                          Renderer::rTexture2D tex = 0);
 
+  ImVec4 adjustHSV(const ImVec4 &Color, const float HueShift,
+                   const float SaturationScale, const float ValueShift);
+
+  void adjustAccent(const float HueShift,
+                   const float SaturationScale, const float ValueShift);
+
   bool init();
   void draw_self();
   void draw_object_tree(Object *node, int idx, bool is_descendant = false);
