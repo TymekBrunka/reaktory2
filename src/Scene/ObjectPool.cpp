@@ -1,3 +1,4 @@
+#include "Logging.hpp"
 #include "Model.hpp"
 #include "Renderer.hpp"
 #include "ResourceManager.hpp"
@@ -10,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <format>
 #include <glad/gl.h>
 #include <iomanip>
 #include <iostream>
@@ -294,6 +296,17 @@ void Object::call_attach(ObjectPool *pool) {
     *obj = this;
     luaL_getmetatable(L, "ObjectRef");
     lua_setmetatable(L, -2);
+
+    const char *classname =
+        (script_class_idx == -1
+             ? "(brak)"
+             : pool->get_script_classes()[script_class_idx].name.c_str());
+
+    Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+             TL(MSG_OBJECT_POOL_OBJECT_LUA_CALL),
+             std::make_format_args("on_attach", classname, script_class_idx,
+                                   name, gen));
+
     call_lua(L, 1);
   }
 }
@@ -438,6 +451,11 @@ objH ObjectPool::clone_impl(int16_t idx) {
   Object node_ = node;
   objH cloned_ = add(std::move(node_));
   Object &cloned_node = objects[cloned_.idx];
+
+  Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+           TL(MSG_OBJECT_POOL_CLONE_SUCCESS),
+           std::make_format_args(cloned_node.name, cloned_node.gen, idx));
+
   if (cloned_node.script_class_idx != -1)
     cloned_node.call_attach(this);
   int16_t size = objects[cloned_.idx].children.size();
@@ -484,6 +502,9 @@ void ObjectPool::remove(objH obj) {
 
 void ObjectPool::remove_impl(int16_t idx) {
   Object &obj = objects[idx];
+  Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+           TL(MSG_OBJECT_POOL_REMOVE_SUCCESS),
+           std::make_format_args(obj.name, obj.gen, idx));
   obj.variant.emplace<oEmptySlot>(oEmptySlot{});
   obj.call_delete(this);
 
