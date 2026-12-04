@@ -837,9 +837,9 @@ void App::draw_gui() {
     ImGui::EndMainMenuBar();
   }
 
+#ifndef NDEBUG
   ImGui::ShowDemoWindow();
 
-#ifndef NDEBUG
   if (ImGui::Begin("Debug")) {
     ImGui::Text("LMB: %1b", mousebuttonL);
     ImGui::Text("RMB: %1b", mousebuttonR);
