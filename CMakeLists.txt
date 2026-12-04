@@ -26,10 +26,17 @@ target_include_directories(renderer_stb_image PUBLIC src/Renderer)
 if (CMAKE_BUILD_TYPE STREQUAL "Release")
   if (CMAKE_CXX_COMPILER_ID MATCHES "MSVC") # not sure if this project will build on msvc but regardless, ill set this flags for it just in case
     set(CMAKE_C_FLAGS_RELEASE "/O2 /DNDEBUG /LTCG" CACHE STRING "" FORCE)
-    set(CMAKE_CXX_FLAGS_RELEASE "/O2 /DNDEBUG /LTCG" CACHE STRING "" FORCE)
+    set(CMAKE_CXX_FLAGS_RELEASE "/O2 /DNDEBUG /LTCG /EHsc /MT" CACHE STRING "" FORCE)
   else()
+    set(static_libcxx "")
+    if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
+      set(static_libcxx "-stdlib=libstdc++ -static-libstdc++")
+    elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+      set(static_libcxx "-stdlib=libc++ -static-libstdc++")
+    endif()
     set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG -flto" CACHE STRING "" FORCE)
-    set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG -flto" CACHE STRING "" FORCE)
+    set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG -flto ${static_libcxx}" CACHE STRING "" FORCE)
+    # add_link_options("$<$<CONFIG:RELEASE>:${static_libcxx}>")
   endif()
 endif()
 
@@ -281,6 +288,11 @@ target_include_directories(Scene PUBLIC src/Scene/)
 target_link_libraries(Scene PUBLIC logging renderer renderer_model fileutils glm::glm Scene_resource_manager Scene_object_pool LuaBindings Sheet PRIVATE imgui imguizmo staticassets_scene shaders glad imgui images images_bigger)
 target_precompile_headers(Scene REUSE_FROM logging)
 
+bytepack_(
+  OUTPUT layout_ini
+  SOURCES assets/imgui.ini
+)
+
 add_library(App STATIC
   src/App.hpp
   src/App.cpp
@@ -288,11 +300,27 @@ add_library(App STATIC
   src/App_popups.cpp
 )
 target_include_directories(App PUBLIC src)
-target_link_libraries(App PRIVATE pfd libzip::zip PUBLIC Scene icon_img logging renderer imgui fileutils images images_bigger mimalloc-static)
+target_link_libraries(App PRIVATE pfd libzip::zip PUBLIC Scene icon_img logging renderer imgui fileutils images images_bigger mimalloc-static layout_ini)
 target_precompile_headers(App REUSE_FROM logging)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Release")
-  add_executable(main WIN32 src/main.cpp)
+  set(exe_sources src/main.cpp)
+  if (WIN32)
+
+    enable_language(RC)
+    include(CMakeDetermineRCCompiler)
+
+    if(MINGW)
+        set(CMAKE_RC_COMPILER_INIT windres)
+        set(CMAKE_RC_COMPILE_OBJECT "<CMAKE_RC_COMPILER> <FLAGS> -O coff <DEFINES> -I${CMAKE_CURRENT_SOURCE_DIR} -i <SOURCE> -o <OBJECT>")
+    endif()
+
+    list(APPEND exe_sources src/app.rc)
+    set_property(SOURCE /src/app.rc APPEND PROPERTY OBJECT_DEPENDS
+      /assets/images/icon.ico
+    )
+  endif()
+  add_executable(main WIN32 ${exe_sources})
 else()
   add_executable(main src/main.cpp)
 endif()

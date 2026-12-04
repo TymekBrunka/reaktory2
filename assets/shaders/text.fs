@@ -1,13 +1,13 @@
 #version 330
 
 uniform sampler2D text;
-uniform vec3 ID;
+uniform ivec2 ID;
 uniform vec4 colors[8];
 
 flat in int coloridx;
 in vec2 texPos;
 layout (location = 0) out vec4 fragment;
-layout (location = 1) out vec4 colorBuffer;
+layout (location = 1) out ivec2 colorBuffer;
 
 vec4 Blend(in vec4 fragColor, in vec4 textureColor)
 {
@@ -24,5 +24,5 @@ vec4 v4m(in vec4 x, in vec4 y) {
 void main() {
   fragment = Blend(vec4(0.1, 0.1, 0.1, 1.0), v4m(texture(text, texPos), colors[coloridx]));
   //fragment = vec4(0.0, 0.0, 1.0, 1.0);
-  colorBuffer = vec4(ID, 1.0);
+  colorBuffer = ID;
 }

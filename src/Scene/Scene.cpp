@@ -4,6 +4,7 @@
 #include "ResourceManager.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/vector_float4.hpp"
+#include "glm/ext/vector_int2.hpp"
 #include "glm/geometric.hpp"
 #include "glm/matrix.hpp"
 #include "images.h"
@@ -378,8 +379,8 @@ bool Scene::create_framebuffer() {
 
   glGenTextures(1, &color_canvas);
   glBindTexture(GL_TEXTURE_2D, color_canvas);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 640, 480, 0, GL_RGBA,
-               GL_UNSIGNED_BYTE, NULL);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16I, 640, 480, 0, GL_RG_INTEGER,
+               GL_INT, NULL);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D,
@@ -440,8 +441,8 @@ void Scene::resize_framebuffer(Renderer::rect_size size) {
                          screen_canvas, 0);
 
   glBindTexture(GL_TEXTURE_2D, color_canvas);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, size.width, size.height, 0, GL_RGBA,
-               GL_UNSIGNED_BYTE, NULL);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16I, size.width, size.height, 0,
+               GL_RG_INTEGER, GL_INT, NULL);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D,
@@ -901,7 +902,9 @@ void Scene::render(Renderer::Render &render) {
   // resMan.GetModel("CesiumMan.m3d")->model.Draw();
 
   if (!objPool.get(selected_object))
-    selected_object = objPool.rootH();
+    selected_object = objPool.get(prefabs[current_prefab].obj)
+                          ? prefabs[current_prefab].obj
+                          : objPool.rootH();
 
   if (!objPool.get(prefabs[current_prefab].obj)) {
     current_prefab = 0;
@@ -924,17 +927,20 @@ void Scene::render(Renderer::Render &render) {
   if (mousebuttonLclick && mpos.width <= size.width &&
       mpos.height <= size.height) {
 
-    unsigned char pixel[4] = {0};
+    int pixel[2] = {0};
     glReadBuffer(GL_COLOR_ATTACHMENT1);
-    glReadPixels(mpos.width, mpos.height, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE,
+    glReadPixels(mpos.width, mpos.height, 1, 1, GL_RG_INTEGER, GL_INT,
                  &pixel);
 
     // if (pixel[3] == 255) {
-    objH obj =
-        objH{.gen = pixel[0], .idx = (int16_t)(pixel[1] + (pixel[2] * 256))};
+    objH obj = objH{.gen = (uint8_t)pixel[0], .idx = (int16_t)pixel[1]};
     if (selected_object.idx == 0 ||
         (!ImGuizmo::IsOver() && selected_object.idx != 0))
-      selected_object = objPool.get(obj) ? obj : objPool.rootH();
+      selected_object = objPool.get(obj)
+                            ? obj
+                            : (objPool.get(prefabs[current_prefab].obj)
+                                   ? prefabs[current_prefab].obj
+                                   : objPool.rootH());
     // }
 
     // std::cerr << "objH pixel is " << (int)pixel[0] << ", "
@@ -1293,6 +1299,8 @@ void Scene::draw_models_recursive(int16_t idx, float delta,
                   ? node->toHandle(idx)
                   : parentObj;
 
+  glm::ivec2 color = glm::ivec2(parentObj.gen, parentObj.idx);
+
   if (node->script_class_idx != -1) {
     const ScriptClass &sc =
         objPool.get_script_classes()[node->script_class_idx];
@@ -1382,12 +1390,9 @@ void Scene::draw_models_recursive(int16_t idx, float delta,
         }
 
         model.transform = modelTransform;
-        glm::vec3 color = glm::vec3(((float)parentObj.gen) / 256,
-                                    ((float)(parentObj.idx % 256)) / 256,
-                                    ((float)(parentObj.idx / 256)) / 256);
 
         glUseProgram(skinning_program);
-        glUniform3fv(model_ID_loc, 1, glm::value_ptr(color));
+        glUniform2iv(model_ID_loc, 1, glm::value_ptr(color));
         model.Draw();
       }
     }
@@ -1455,17 +1460,15 @@ void Scene::draw_onscreen_recursive(int16_t idx, float delta,
                   ? node->toHandle(idx)
                   : parentObj;
 
+  glm::ivec2 color = glm::ivec2(parentObj.gen, parentObj.idx);
+
   if (oDataPoint2 *odatapoint =
           (oDataPoint2 *)std::get_if<oDataPoint2>(&node->variant)) {
 
     if (!odatapoint->display_text.string().empty()) {
 
-      glm::vec3 color = glm::vec3(((float)parentObj.gen) / 256,
-                                  ((float)(parentObj.idx % 256)) / 256,
-                                  ((float)(parentObj.idx / 256)) / 256);
-
       glUseProgram(text_program);
-      glUniform3fv(m_text_ID, 1, glm::value_ptr(color));
+      glUniform2iv(m_text_ID, 1, glm::value_ptr(color));
       odatapoint->display_text.draw(modelTransform);
     }
   }
@@ -1474,12 +1477,8 @@ void Scene::draw_onscreen_recursive(int16_t idx, float delta,
 
     if (!otext3D->string().empty()) {
 
-      glm::vec3 color = glm::vec3(((float)parentObj.gen) / 256,
-                                  ((float)(parentObj.idx % 256)) / 256,
-                                  ((float)(parentObj.idx / 256)) / 256);
-
       glUseProgram(text_program);
-      glUniform3fv(m_text_ID, 1, glm::value_ptr(color));
+      glUniform2iv(m_text_ID, 1, glm::value_ptr(color));
       otext3D->draw(modelTransform);
     }
   } else if (oPrefab *oprefab =

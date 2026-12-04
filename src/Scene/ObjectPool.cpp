@@ -413,8 +413,9 @@ objH ObjectPool::clone_prefab_root(const oPrefab *oprefab, int16_t idx) {
     std::cerr << "cloning (prefab) object #" << oprefab->root.idx << "\n";
     objH obj = clone_impl(oprefab->root.idx);
     auto op = std::get_if<oPrefab>(&objects[idx].variant);
-    op->root = obj;
     Object &obj_ = objects[obj.idx];
+    op->root = obj;
+    obj_.parent = objH{.gen = 0, .idx = -1};
     if (op->script_class_idx != obj_.script_class_idx && op->initialised)
       op->script_class_idx = obj_.script_class_idx;
     else {

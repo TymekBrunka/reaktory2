@@ -27,6 +27,8 @@
 #include "LogFileWriter.cpp"
 #include "Scene.hpp"
 
+#include <layout_ini.h>
+
 #include "pfd/pfd.hpp"
 #include "yyjson.h"
 #include <zip.h>
@@ -36,6 +38,7 @@
 
 static char name_buffer[200] = {0};
 static std::string owned_string;
+static std::string ini_filename;
 
 // [app statup] -----
 // //
@@ -253,7 +256,7 @@ bool App::init() {
   if (!Renderer::Render::Init())
     return false;
 
-  if (!render.init("Reaktory", {960, 540}))
+  if (!render.init("Reaktory", {1120, 630}))
     return false;
 
   ImGui::GetStyle().Colors[ImGuiCol_WindowBg] =
@@ -265,10 +268,38 @@ bool App::init() {
   style.Colors[ImGuiCol_PopupBg] = ImColor(0xFF231D1B);
   // style.Colors[ImGuiCol_TitleBg] = ImColor(0xFF1B1615);
   style.Colors[ImGuiCol_TitleBg] = ImColor(0xFF3C2F2A);
+  style.Colors[ImGuiCol_MenuBarBg] = ImColor(0xFF181310);
+  style.Colors[ImGuiCol_TableHeaderBg] = ImColor(0x80110905);
 
   // adjustAccent(0.05, 0.95, 0.02);
-  adjustAccent(0.37, 1.2, -0.07);
+  adjustAccent(0.39, 1.2, -0.2);
   // adjustAccent(0.72, 1, -0.2);
+
+  ImFontConfig fontcfg;
+  // fontcfg.PixelSnapH = true;
+  // fontcfg.FontDataOwnedByAtlas = false;
+  fontcfg.MergeMode = true;
+
+  static const ImWchar icons_ranges[] = {ICON_MIN_FA, ICON_MAX_FA, 0};
+  ImGuiIO &io = ImGui::GetIO();
+  io.Fonts->AddFontFromMemoryCompressedTTF(
+      RobotoRegular_compressed_data, RobotoRegular_compressed_size, 16.0f);
+  io.Fonts->AddFontFromMemoryCompressedTTF(
+      FA_compressed_data, FA_compressed_size, 16.0f, &fontcfg, icons_ranges);
+
+  // std::u8string str = (FileUtils::APP_ROOT / "layout.ini").u8string();
+  // ini_filename = std::string(str.begin(), str.end());
+  ini_filename = (FileUtils::APP_ROOT / "layout.ini").string();
+  ImGui::GetIO().IniFilename = ini_filename.c_str();
+
+  auto err = FileUtils::WriteFileIfNotExists(FileUtils::APP_ROOT / "layout.ini",
+                                             imgui_ini_data, imgui_ini_size);
+  if (!err.has_value()) {
+    Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
+             err.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
+                               : TL(MSG_GENERIC_WRITE_ERROR),
+             std::make_format_args(ini_filename));
+  }
 
   if (!Scene::Init(render))
     return false;
@@ -423,18 +454,6 @@ bool App::init() {
       app->mousebuttonR = true;
     }
   });
-
-  ImFontConfig fontcfg;
-  // fontcfg.PixelSnapH = true;
-  // fontcfg.FontDataOwnedByAtlas = false;
-  fontcfg.MergeMode = true;
-
-  static const ImWchar icons_ranges[] = {ICON_MIN_FA, ICON_MAX_FA, 0};
-  ImGuiIO &io = ImGui::GetIO();
-  io.Fonts->AddFontFromMemoryCompressedTTF(
-      RobotoRegular_compressed_data, RobotoRegular_compressed_size, 16.0f);
-  io.Fonts->AddFontFromMemoryCompressedTTF(
-      FA_compressed_data, FA_compressed_size, 16.0f, &fontcfg, icons_ranges);
 
   Renderer::Image icon{.width = icon_png_width,
                        .height = icon_png_height,

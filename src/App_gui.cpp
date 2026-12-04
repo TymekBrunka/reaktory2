@@ -493,7 +493,7 @@ static void draw_params_ui(Scene *selected_scene, ImVec2 *wpos, ImVec2 *wpos2,
     }
 
     ImVec2 bpos2 = ImGui::GetItemRectMax();
-    drawlist->AddRectFilled(bpos, ImVec2(bpos.x + 16, bpos2.y), 0xFF54371E);
+    drawlist->AddRectFilled(bpos, ImVec2(bpos.x + 16, bpos2.y), 0xFF1E1754);
     drawlist->AddTriangleFilled(
         ImVec2(bpos.x + 4, bpos.y + 8), ImVec2(bpos.x + 12, bpos.y + 8),
         ImVec2(bpos.x + 8, bpos.y + 16), ImColor(255, 255, 255));
@@ -1414,7 +1414,7 @@ void App::draw_gui() {
         static bool hideprefabparamprop = false;
         Object *obj = selected_scene->objPool.get(oprefab->root);
         if (obj &&
-            BeginSection(2, &hideprefabparamprop, ICON_FA_MICROCHIP " skrypt",
+            BeginSection(5, &hideprefabparamprop, ICON_FA_MICROCHIP " skrypt",
                          ImColor(50, 100, 200), ImColor(25, 50, 100))) {
           ImGui::Dummy(ImVec2(2, 2));
           ImVec2 wpos;
