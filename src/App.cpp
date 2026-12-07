@@ -22,9 +22,12 @@
 #include <string>
 #include <string_view>
 
+#include <sqlite3.h>
+
 #include "GLFW/glfw3.h"
 #include "ImGuiConsoleLogger.cpp"
-#include "LogFileWriter.cpp"
+#include "Sqlite3Logger.cpp"
+// #include "LogFileWriter.cpp"
 #include "Scene.hpp"
 
 #include <layout_ini.h>
@@ -44,7 +47,7 @@ static std::string ini_filename;
 // //
 bool App::translations_initialised = false;
 bool App::logger_initialised = false;
-LogFileWriterData App::file_logger_data{};
+LoggerData App::file_logger_data{};
 Log::Logger App::logger{};
 
 bool App::init_translations() {
@@ -99,17 +102,21 @@ bool App::make_directories(const std::filesystem::path &path) {
 void App::init_logger() {
   if (!logger_initialised) {
     // Log::ConsoleLog_Callback.tag = Log::ACCEPT_ALL;
-    Log::Callback LogFile_Callback{.tag = Log::ACCEPT_ALL,
-                                   .data = &file_logger_data,
-                                   .write = log_file_writer};
+    // Log::Callback LogFile_Callback{.tag = Log::ACCEPT_ALL,
+    //                                .data = &file_logger_data,
+    //                                .write = log_file_writer};
 
     Log::Callback LogImGui_Callback{.tag = Log::ACCEPT_ALL & (~Log::VERBOSE),
                                     .data = &file_logger_data,
                                     .write = log_imgui_writer};
 
+    Log::Callback LogSqlite_Callback{.tag = Log::ACCEPT_ALL,
+                                    .data = &file_logger_data,
+                                    .write = log_db_writer};
+
     logger = Log::Logger{
         Log::LANG_PL,
-        {Log::ConsoleLog_Callback, LogFile_Callback, LogImGui_Callback}};
+        {LogImGui_Callback, LogSqlite_Callback}};
     Log::Logger::Global = &logger;
     logger_initialised = true;
   }
@@ -252,6 +259,12 @@ bool App::init() {
     return false;
 
   init_logger();
+
+  if (sqlite3_step((sqlite3_stmt *)file_logger_data.sqlite3_preppared_statement)) {
+    std::cerr << "sqlite3 error: "
+              << sqlite3_errmsg((sqlite3 *)file_logger_data.sqlite3_conn)
+              << "\n";
+  }
 
   if (!Renderer::Render::Init())
     return false;
@@ -496,6 +509,9 @@ void App::shutdown() {
 
   render.cleanup();
   Renderer::Render::Cleanup();
+
+  sqlite3_finalize((sqlite3_stmt *)file_logger_data.sqlite3_preppared_statement);
+  sqlite3_close((sqlite3 *)file_logger_data.sqlite3_conn);
 }
 
 void App::run() {

@@ -163,7 +163,6 @@ add_library(pch_core STATIC
   src/precompiled_headers/core.cpp
 )
 target_include_directories(pch_core PUBLIC src/precompiled_headers)
-target_link_libraries(pch_core PUBLIC concurrentqueue)
 target_precompile_headers(pch_core PUBLIC src/precompiled_headers/core.hpp)
 
 # add_library(allocators STATIC
@@ -300,7 +299,7 @@ add_library(App STATIC
   src/App_popups.cpp
 )
 target_include_directories(App PUBLIC src)
-target_link_libraries(App PRIVATE pfd libzip::zip PUBLIC Scene icon_img logging renderer imgui fileutils images images_bigger mimalloc-static layout_ini)
+target_link_libraries(App PRIVATE pfd libzip::zip sqlite3 PUBLIC Scene icon_img logging renderer imgui fileutils images images_bigger mimalloc-static layout_ini)
 target_precompile_headers(App REUSE_FROM logging)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Release")

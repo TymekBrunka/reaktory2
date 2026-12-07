@@ -17,12 +17,14 @@ struct LogMessage {
   std::string message;
 };
 
-struct LogFileWriterData {
+struct LoggerData {
   std::chrono::year_month_day last_day;
-  std::string filepath;
+  // std::string filepath;
   std::string filepath_en;
-  std::ofstream file;
-  std::ofstream file_en;
+  // std::ofstream file;
+  // std::ofstream file_en;
+  void *sqlite3_conn = nullptr;
+  void *sqlite3_preppared_statement = nullptr;
 
   std::vector<LogMessage> logs;
 };
@@ -31,11 +33,12 @@ class App {
 private:
   static bool translations_initialised;
   static bool logger_initialised;
-  static Log::write_fun log_file_writer;
+  // static Log::write_fun log_file_writer;
+  static Log::write_fun log_db_writer;
   static Log::write_fun log_imgui_writer;
 
   static Log::Logger logger;
-  static LogFileWriterData file_logger_data;
+  static LoggerData file_logger_data;
 
 public:
   bool mousebuttonL = false;
@@ -120,8 +123,8 @@ public:
   ImVec4 adjustHSV(const ImVec4 &Color, const float HueShift,
                    const float SaturationScale, const float ValueShift);
 
-  void adjustAccent(const float HueShift,
-                   const float SaturationScale, const float ValueShift);
+  void adjustAccent(const float HueShift, const float SaturationScale,
+                    const float ValueShift);
 
   bool init();
   void draw_self();

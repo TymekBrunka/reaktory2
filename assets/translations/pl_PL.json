@@ -30,9 +30,13 @@
   "MSG_OBJECT_POOL_REMOVE_ERROR": ["Nie można usunąć objektu: zły uchwyt objektu {}:{}"],
   "MSG_OBJECT_POOL_REMOVE_EMPTY_SLOT_ERROR": ["Nie można usunąć objektu: miejsce {} nie jest zajęte"],
 
-  "MSG_OBJECT_POOL_OBJECT_LUA_CALL": ["Wywoływanie funkcji '' (z klasy '{}' ({})) na objekcie '{}' ({}:--)"],
+  "MSG_OBJECT_POOL_OBJECT_LUA_CALL": ["Wywoływanie funkcji '{}' (z klasy '{}' ({})) na objekcie '{}' ({}:--)"],
+  "MSG_OBJECT_POOL_REMOVE_PROGRESS": ["Usuwanie objektu '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_REMOVE_CHILD_PROGRESS": ["Usuwanie objektu dziecka #{} '{}' ({}:{}) -> '{}' ({}:{})"],
   "MSG_OBJECT_POOL_REMOVE_SUCCESS": ["Usunięto objekt '{}' ({}:{})"],
-  "MSG_OBJECT_POOL_CLONE_SUCCESS": ["Zduplikowano objekt '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_CLONE_PROGRESS": ["Duplikowanie objektu '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_CLONE_CHILD_PROGRESS": ["Duplikowanie objektu dziecka #{} od '{}' ({}:{}): '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_CLONE_SUCCESS": ["Zduplikowano objekt '{}' ({}:{}) -> ({}:{})"],
 
   "MSG_RENDER_INIT_ERROR": ["Nie można zainicjować renderowania."],
   "MSG_RENDER_INIT_SUCCESS": ["Zainicjowano renderer"],

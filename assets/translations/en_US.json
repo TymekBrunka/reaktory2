@@ -30,6 +30,14 @@
   "MSG_OBJECT_POOL_REMOVE_ERROR": ["Can't remove object: invalid object handle {}:{}"],
   "MSG_OBJECT_POOL_REMOVE_EMPTY_SLOT_ERROR": ["Can't remove object: slot {} unocupied"],
 
+  "MSG_OBJECT_POOL_OBJECT_LUA_CALL": ["Calling function '{}' (from script-class '{}' ({})) on object '{}' ({}:--)"],
+  "MSG_OBJECT_POOL_REMOVE_PROGRESS": ["Removing object '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_REMOVE_CHILD_PROGRESS": ["Removing child object #{} of '{}' ({}:{}): '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_REMOVE_SUCCESS": ["Removed object '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_CLONE_PROGRESS": ["Cloning object '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_CLONE_CHILD_PROGRESS": ["Cloning child object #{} of '{}' ({}:{}): '{}' ({}:{})"],
+  "MSG_OBJECT_POOL_CLONE_SUCCESS": ["Cloned object '{}' ({}:{}) -> ({}:{})"],
+
   "MSG_RENDER_INIT_ERROR": ["Couldn't initialise renderer."],
   "MSG_RENDER_INIT_SUCCESS": ["Initialised renderer"],
   "MSG_RENDER_CREATE_WINDOW_SUCCESS": ["Created new window"],

@@ -98,13 +98,8 @@ CPMAddPackage(
     "MI_BUILD_TESTS OFF"
 )
 
-message(moodycamel_concurentqueue)
-CPMAddPackage(
-  NAME moodycamel_concurentqueue
-  VERSION 1.0.5
-  GITHUB_REPOSITORY cameron314/concurrentqueue
-  GIT_TAG v1.0.5
-)
+message(sqlite3)
+add_subdirectory(deps/sqlite3_cmake)
 
 # message(asio)
 # CPMAddPackage(

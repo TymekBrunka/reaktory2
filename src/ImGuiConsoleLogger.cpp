@@ -10,7 +10,7 @@ Log::write_fun App::log_imgui_writer =
        uint32_t user_lang, uint8_t tag, Log::translations_key_t message_idx,
        const char *context, bool is_formatted, std::format_args *args,
        void *data) {
-      LogFileWriterData *self = (LogFileWriterData *)data;
+      LoggerData *self = (LoggerData *)data;
 
       LogMessage log{
           .tag = tag,
