@@ -98,6 +98,7 @@ CPMAddPackage(
     "MI_BUILD_TESTS OFF"
 )
 
+<<<<<<< HEAD
 message(fmt)
 CPMAddPackage(
   NAME fmt
@@ -105,6 +106,10 @@ CPMAddPackage(
   GITHUB_REPOSITORY fmtlib/fmt
   GIT_TAG 12.2.1
 )
+=======
+message(sqlite3)
+add_subdirectory(deps/sqlite3_cmake)
+>>>>>>> 613715df25b9c449b50f6dc72c88092a21d031db
 
 add_subdirectory(deps/sqlite3_cmake)
 

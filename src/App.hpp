@@ -19,10 +19,15 @@ struct LogMessage {
 
 struct LoggerData {
   std::chrono::year_month_day last_day;
-  std::string filepath;
+  // std::string filepath;
   std::string filepath_en;
+<<<<<<< HEAD
   std::ofstream file;
   std::ofstream file_en;
+=======
+  // std::ofstream file;
+  // std::ofstream file_en;
+>>>>>>> 613715df25b9c449b50f6dc72c88092a21d031db
   void *sqlite3_conn = nullptr;
   void *sqlite3_preppared_statement = nullptr;
 
@@ -33,8 +38,13 @@ class App {
 private:
   static bool translations_initialised;
   static bool logger_initialised;
+<<<<<<< HEAD
   static Log::write_fun log_file_writer;
   // static Log::write_fun log_db_writer;
+=======
+  // static Log::write_fun log_file_writer;
+  static Log::write_fun log_db_writer;
+>>>>>>> 613715df25b9c449b50f6dc72c88092a21d031db
   static Log::write_fun log_imgui_writer;
 
   static Log::Logger logger;

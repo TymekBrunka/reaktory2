@@ -54,7 +54,8 @@ Log::write_fun App::log_file_writer =
                  << "][" << timestamp << "][" << context << "][" << log_level
                  << "][" << severity << "] "
                  << LOG_FMT(user_lang, message_idx, Log::, *args, is_formatted)
-                 << std::endl;
+                 << "\n";
+                 // << std::endl;
 
       self->file_en << "[pid: " << logger.get_pid() << "][tid: "
                     << std::hash<std::thread::id>{}(std::this_thread::get_id())
@@ -62,5 +63,6 @@ Log::write_fun App::log_file_writer =
                     << "][" << severity << "] "
                     << LOG_FMT(Log::LANG_EN, message_idx, Log::, *args,
                                is_formatted)
-                    << std::endl;
+                    << "\n";
+                    // << std::endl;
     };

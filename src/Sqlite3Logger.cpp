@@ -6,7 +6,10 @@
 #include <iostream>
 #include <string>
 #include <thread>
+<<<<<<< HEAD
 #include <format>
+=======
+>>>>>>> 613715df25b9c449b50f6dc72c88092a21d031db
 
 #include <sqlite3.h>
 
@@ -20,7 +23,11 @@ Log::write_fun App::log_db_writer =
     [](Log::Logger &logger,
        std::chrono::time_point<std::chrono::system_clock> timestamp,
        uint32_t user_lang, uint8_t tag, Log::translations_key_t message_idx,
+<<<<<<< HEAD
        const char *context, bool is_formatted, fmt::format_args *args,
+=======
+       const char *context, bool is_formatted, std::format_args *args,
+>>>>>>> 613715df25b9c449b50f6dc72c88092a21d031db
        void *data) {
       const std::chrono::year_month_day today{
           std::chrono::floor<std::chrono::days>(timestamp)};
@@ -103,7 +110,11 @@ Log::write_fun App::log_db_writer =
 
       sqlite3_bind_text(
           (sqlite3_stmt *)file_logger_data.sqlite3_preppared_statement, 3,
+<<<<<<< HEAD
           context, strlen(context), NULL);
+=======
+          context, sizeof(context) - 1, NULL);
+>>>>>>> 613715df25b9c449b50f6dc72c88092a21d031db
 
       sqlite3_bind_text(
           (sqlite3_stmt *)file_logger_data.sqlite3_preppared_statement, 4,
