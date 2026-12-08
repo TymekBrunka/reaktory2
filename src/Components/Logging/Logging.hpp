@@ -100,12 +100,9 @@ inline void log_uform(uint8_t tag, uintptr_t additional_data,
 //   namespac messages[namespac id] ...
 
 #define LOG_FMT(lang, idx, namespac, args, do_fmt)                             \
-<<<<<<< HEAD
   ((do_fmt) ? fmt::vformat(namespac messages[lang][idx], (args))               \
-=======
-  ((do_fmt) ? std::vformat(namespac messages[lang][idx].data(), (args))               \
->>>>>>> 613715df25b9c449b50f6dc72c88092a21d031db
-            : namespac messages[lang][idx]).data()
+            : namespac messages[lang][idx])                                    \
+      .data()
 
 extern Callback ConsoleLog_Callback;
 
