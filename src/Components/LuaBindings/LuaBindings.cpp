@@ -81,7 +81,7 @@ bool call_lua(lua_State *L, int argc) {
   if (lua_pcall(L, argc, LUA_MULTRET, tracelog_idx) != LUA_OK) {
     const char *str = lua_tostring(L, -1);
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Lua", TL(MSG_RAW),
-             std::make_format_args(str));
+             fmt::make_format_args(str));
     lua_pop(L, 1);
     return false;
   }
@@ -160,7 +160,7 @@ static int embeded_scripts_loader(lua_State *L) {
   if (lua_pcall(L, 1, LUA_MULTRET, 1) != LUA_OK) {
     const char *str = lua_tostring(L, -1);
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Lua", TL(MSG_RAW),
-             std::make_format_args(str));
+             fmt::make_format_args(str));
     lua_pop(L, 1);
   }
 

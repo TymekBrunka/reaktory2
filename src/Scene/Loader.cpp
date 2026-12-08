@@ -17,7 +17,7 @@
 #define json_assert(assert_)                                                   \
   if (!(assert_)) {                                                            \
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",                            \
-             TL(MSG_LOADING_JSON_ERROR), std::make_format_args(#assert_));     \
+             TL(MSG_LOADING_JSON_ERROR), fmt::make_format_args(#assert_));     \
     yyjson_doc_free(doc);                                                      \
     return false;                                                              \
   }
@@ -140,17 +140,17 @@ bool Scene::load() {
     switch (res_fs.error()) {
     case -2:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-               TL(MSG_GENERIC_FILE_NOT_FOUND), std::make_format_args(path));
+               TL(MSG_GENERIC_FILE_NOT_FOUND), fmt::make_format_args(path));
       return false;
 
     case -1:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-               TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path));
+               TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path));
       return false;
 
     case 1:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-               TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path));
+               TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path));
       return false;
 
     default:
@@ -165,7 +165,7 @@ bool Scene::load() {
 
   if (!doc) {
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene", TL(MSG_PARSING_JSON_ERROR),
-             std::make_format_args(jsonerr.msg, jsonerr.code, jsonerr.pos));
+             fmt::make_format_args(jsonerr.msg, jsonerr.code, jsonerr.pos));
     return false;
   }
 

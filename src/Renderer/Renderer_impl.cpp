@@ -40,7 +40,7 @@ std::expected<rShader, bool> Render::Impl::CreateShader(GLenum shader_type,
     char message[512] = {0};
     glGetShaderInfoLog(shader, 512, NULL, message);
     Log::log(Log::ERROR | Log::SEV_LOW, 0, "GL", TL(MSG_GL_ERROR_SHADER),
-             std::make_format_args(shader_type_s, message));
+             fmt::make_format_args(shader_type_s, message));
 
     glDeleteShader(shader);
     return std::unexpected(false);
@@ -59,7 +59,7 @@ std::expected<rProgram, bool> Render::Impl::LinkProgram(rProgram program,
     char message[512] = {0};
     glGetProgramInfoLog(program, 512, NULL, message);
     Log::log(Log::ERROR | Log::SEV_LOW, 0, "GL", TL(MSG_GL_ERROR_PROGRAM),
-             std::make_format_args(name, message));
+             fmt::make_format_args(name, message));
 
     glDeleteProgram(program);
     return std::unexpected(false);
@@ -77,7 +77,7 @@ bool Render::Impl::ValidateProgram(rProgram program, char *const message,
   if (!validation_status) {
     glGetProgramInfoLog(program, buflen, NULL, message);
     Log::log(Log::ERROR | Log::SEV_LOW, 0, "GL", TL(MSG_GL_ERROR_VALIDATION),
-             std::make_format_args(message));
+             fmt::make_format_args(message));
     return false;
   }
 

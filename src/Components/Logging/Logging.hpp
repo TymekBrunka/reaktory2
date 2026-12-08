@@ -2,7 +2,8 @@
 #include <Translations.hpp>
 #include <core.hpp>
 #include <cstdint>
-#include <format>
+#include <fmt/base.h>
+#include <fmt/chrono.h>
 #include <string_view>
 
 #ifdef NDEBUG
@@ -49,7 +50,7 @@ typedef void (*write_fun)(
     Logger &logger,
     std::chrono::time_point<std::chrono::system_clock> timestamp,
     uint32_t user_lang, uint8_t tag, translations_key_t message_idx,
-    const char *context, bool is_formatted, std::format_args *args, void *data);
+    const char *context, bool is_formatted, fmt::format_args *args, void *data);
 
 struct Callback {
   uint8_t tag = DEFAULT;
@@ -76,14 +77,14 @@ public:
   Logger(uint32_t user_lang_, std::vector<Callback> &&callbacks_);
 
   void log(uint8_t tag, uintptr_t additional_data, const char *context,
-           translations_key_t message_idx, std::format_args &&args);
+           translations_key_t message_idx, fmt::format_args &&args);
 
   void log_uform(uint8_t tag, uintptr_t additional_data, const char *context,
                  translations_key_t message_idx);
 };
 
 inline void log(uint8_t tag, uintptr_t additional_data, const char *context,
-                translations_key_t message_idx, std::format_args &&args) {
+                translations_key_t message_idx, fmt::format_args &&args) {
 
   Logger::Global->log(tag, additional_data, context, message_idx,
                       std::move(args));
@@ -99,8 +100,8 @@ inline void log_uform(uint8_t tag, uintptr_t additional_data,
 //   namespac messages[namespac id] ...
 
 #define LOG_FMT(lang, idx, namespac, args, do_fmt)                             \
-  ((do_fmt) ? std::vformat(namespac messages[lang][idx], (args))               \
-            : namespac messages[lang][idx])
+  ((do_fmt) ? fmt::vformat(namespac messages[lang][idx], (args))               \
+            : namespac messages[lang][idx]).data()
 
 extern Callback ConsoleLog_Callback;
 

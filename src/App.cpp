@@ -22,8 +22,11 @@
 #include <string>
 #include <string_view>
 
+#include <sqlite3.h>
+
 #include "GLFW/glfw3.h"
 #include "ImGuiConsoleLogger.cpp"
+// #include "Sqlite3Logger.cpp"
 #include "LogFileWriter.cpp"
 #include "Scene.hpp"
 
@@ -44,7 +47,7 @@ static std::string ini_filename;
 // //
 bool App::translations_initialised = false;
 bool App::logger_initialised = false;
-LogFileWriterData App::file_logger_data{};
+LoggerData App::file_logger_data{};
 Log::Logger App::logger{};
 
 bool App::init_translations() {
@@ -89,7 +92,7 @@ bool App::make_directories(const std::filesystem::path &path) {
   } catch (std::filesystem::filesystem_error &err) {
     std::string path = err.path1().string();
     std::cerr << LOG_FMT(Log::LANG_PL, TL(MSG_APP_ROOT_SUBDIR_CREATE_ERROR),
-                         Log::, std::make_format_args(path), true)
+                         Log::, fmt::make_format_args(path), true)
               << "\n";
     return false;
   }
@@ -98,7 +101,7 @@ bool App::make_directories(const std::filesystem::path &path) {
 
 void App::init_logger() {
   if (!logger_initialised) {
-    // Log::ConsoleLog_Callback.tag = Log::ACCEPT_ALL;
+    Log::ConsoleLog_Callback.tag = Log::ACCEPT_ALL;
     Log::Callback LogFile_Callback{.tag = Log::ACCEPT_ALL,
                                    .data = &file_logger_data,
                                    .write = log_file_writer};
@@ -107,9 +110,11 @@ void App::init_logger() {
                                     .data = &file_logger_data,
                                     .write = log_imgui_writer};
 
-    logger = Log::Logger{
-        Log::LANG_PL,
-        {Log::ConsoleLog_Callback, LogFile_Callback, LogImGui_Callback}};
+    // Log::Callback LogSqlite_Callback{.tag = Log::ACCEPT_ALL,
+    //                                  .data = &file_logger_data,
+    //                                  .write = log_db_writer};
+
+    logger = Log::Logger{Log::LANG_PL, {LogImGui_Callback, LogFile_Callback}};
     Log::Logger::Global = &logger;
     logger_initialised = true;
   }
@@ -298,7 +303,7 @@ bool App::init() {
     Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
              err.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
                                : TL(MSG_GENERIC_WRITE_ERROR),
-             std::make_format_args(ini_filename));
+             fmt::make_format_args(ini_filename));
   }
 
   if (!Scene::Init(render))
@@ -496,6 +501,10 @@ void App::shutdown() {
 
   render.cleanup();
   Renderer::Render::Cleanup();
+
+  // sqlite3_finalize(
+  //     (sqlite3_stmt *)file_logger_data.sqlite3_preppared_statement);
+  // sqlite3_close((sqlite3 *)file_logger_data.sqlite3_conn);
 }
 
 void App::run() {
@@ -661,17 +670,17 @@ std::expected<bool, int> App::export_scene() {
       switch (res_fs.error()) {
       case -2:
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                 TL(MSG_GENERIC_FILE_NOT_FOUND), std::make_format_args(path));
+                 TL(MSG_GENERIC_FILE_NOT_FOUND), fmt::make_format_args(path));
         break;
 
       case -1:
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                 TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path));
+                 TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path));
         break;
 
       case 1:
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                 TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path));
+                 TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path));
         break;
 
       default:
@@ -757,7 +766,7 @@ std::expected<bool, int> App::export_scene() {
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
              res_fs2.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
                                    : TL(MSG_GENERIC_WRITE_ERROR),
-             std::make_format_args(zip_to_save));
+             fmt::make_format_args(zip_to_save));
     return std::unexpected(10);
   }
 
@@ -772,7 +781,7 @@ std::expected<bool, int> App::export_scene() {
 #define json_assert(assert_)                                                   \
   if (!(assert_)) {                                                            \
     Log::log(Log::ERROR | Log::SEV_MED, 0, "App", TL(MSG_LOADING_JSON_ERROR),  \
-             std::make_format_args(#assert_));                                 \
+             fmt::make_format_args(#assert_));                                 \
     yyjson_doc_free(doc);                                                      \
     delete[] scene_data;                                                       \
     zip_source_close(scene_src);                                               \
@@ -802,17 +811,17 @@ std::expected<bool, int> App::import_scenes() {
       switch (res_fs.error()) {
       case -2:
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                 TL(MSG_GENERIC_FILE_NOT_FOUND), std::make_format_args(path));
+                 TL(MSG_GENERIC_FILE_NOT_FOUND), fmt::make_format_args(path));
         break;
 
       case -1:
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                 TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path));
+                 TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path));
         break;
 
       case 1:
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                 TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path));
+                 TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path));
         break;
 
       default:
@@ -895,7 +904,7 @@ std::expected<bool, int> App::import_scenes() {
       if (!doc) {
         Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
                  TL(MSG_PARSING_JSON_ERROR),
-                 std::make_format_args(jsonerr.msg, jsonerr.code, jsonerr.pos));
+                 fmt::make_format_args(jsonerr.msg, jsonerr.code, jsonerr.pos));
         ZIPERR(9);
       }
 
@@ -979,11 +988,11 @@ std::expected<bool, int> App::import_scenes() {
       } catch (std::filesystem::filesystem_error &err) {
         std::string path1 = err.path1().string();
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
-                 TL(MSG_SCENE_DIR_CREATE_ERROR), std::make_format_args(path1));
+                 TL(MSG_SCENE_DIR_CREATE_ERROR), fmt::make_format_args(path1));
         ZIPERR(12);
       } catch (std::runtime_error &err) {
         Log::log(Log::ERROR | Log::SEV_MED, 0, "App", TL(MSG_SCENE_DIR_EXISTS),
-                 std::make_format_args(scene_name));
+                 fmt::make_format_args(scene_name));
         ZIPERR(12);
       }
     }
@@ -1042,7 +1051,7 @@ std::expected<bool, int> App::import_scenes() {
             std::string path1 = err.path1().string();
             Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
                      TL(MSG_SCENE_DIR_CREATE_ERROR),
-                     std::make_format_args(path1));
+                     fmt::make_format_args(path1));
             delete[] file_data;
             ZIPERR(12);
           }
@@ -1058,7 +1067,7 @@ std::expected<bool, int> App::import_scenes() {
         Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
                  err.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
                                    : TL(MSG_GENERIC_WRITE_ERROR),
-                 std::make_format_args(path));
+                 fmt::make_format_args(path));
         delete[] file_data;
         ZIPERR(13);
       }

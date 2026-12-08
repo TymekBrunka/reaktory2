@@ -39,7 +39,7 @@ Logger::Logger(uint32_t user_lang_, std::vector<Callback> &&callbacks_) {
 }
 
 void Logger::log(uint8_t tag, uintptr_t additional_data, const char *context,
-                 translations_key_t message_idx, std::format_args &&args) {
+                 translations_key_t message_idx, fmt::format_args &&args) {
 
   std::chrono::time_point<std::chrono::system_clock> now =
       std::chrono::system_clock::now();
@@ -68,7 +68,7 @@ Callback ConsoleLog_Callback = Callback{
     .write = [](Logger &logger,
                 std::chrono::time_point<std::chrono::system_clock> timestamp,
                 uint32_t user_lang, uint8_t tag, translations_key_t message_idx,
-                const char *context, bool is_formatted, std::format_args *args,
+                const char *context, bool is_formatted, fmt::format_args *args,
                 void *data) {
       const char *log_level = "INFO";
       if (tag & ERROR)

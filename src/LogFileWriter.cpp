@@ -3,6 +3,7 @@
 #include <Logging.hpp>
 #include <chrono>
 #include <thread>
+#include <format>
 
 #ifdef _WIN32
 #define SEP "\\"
@@ -14,12 +15,12 @@ Log::write_fun App::log_file_writer =
     [](Log::Logger &logger,
        std::chrono::time_point<std::chrono::system_clock> timestamp,
        uint32_t user_lang, uint8_t tag, Log::translations_key_t message_idx,
-       const char *context, bool is_formatted, std::format_args *args,
+       const char *context, bool is_formatted, fmt::format_args *args,
        void *data) {
       const std::chrono::year_month_day today{
           std::chrono::floor<std::chrono::days>(timestamp)};
 
-      LogFileWriterData *self = (LogFileWriterData *)data;
+      LoggerData *self = (LoggerData *)data;
 
       if (self->last_day < today) {
         self->file.close();

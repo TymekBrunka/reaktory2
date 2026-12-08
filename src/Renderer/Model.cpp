@@ -353,7 +353,7 @@ std::expected<Model, int> Model::LoadFromFile(const FileUtils::Fs &fs,
   } catch (std::exception &err) {
     std::string what = err.what();
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Assimp", TL(MSG_ASSIMP_ERROR),
-             std::make_format_args(what));
+             fmt::make_format_args(what));
     return std::unexpected(false);
   }
 
@@ -361,7 +361,7 @@ std::expected<Model, int> Model::LoadFromFile(const FileUtils::Fs &fs,
       !scene->mRootNode) {
     const char *err = import.GetErrorString();
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Assimp", TL(MSG_ASSIMP_ERROR),
-             std::make_format_args(err));
+             fmt::make_format_args(err));
     return std::unexpected(false);
   }
 
@@ -387,7 +387,7 @@ std::expected<Model, int> Model::LoadFromFile(const FileUtils::Fs &fs,
 //       !scene->mRootNode) {
 //     const char *err = import.GetErrorString();
 //     Log::log(Log::ERROR | Log::SEV_MED, 0, "Assimp", TL(MSG_ASSIMP_ERROR),
-//              std::make_format_args(err));
+//              fmt::make_format_args(err));
 //     return {};
 //   }
 //
@@ -594,22 +594,22 @@ Mesh Model::processMesh(const FileUtils::Fs &fs, const FileUtils::path &path,
           case -2:
             Log::log(Log::ERROR | Log::SEV_MED, 0, "Model loader",
                      TL(MSG_GENERIC_FILE_NOT_FOUND),
-                     std::make_format_args(s_path));
+                     fmt::make_format_args(s_path));
             break;
 
           case -1:
             Log::log(Log::ERROR | Log::SEV_MED, 0, "Model loader",
-                     TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(s_path));
+                     TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(s_path));
             break;
 
           case 1:
             Log::log(Log::ERROR | Log::SEV_MED, 0, "Model loader",
-                     TL(MSG_GENERIC_READ_ERROR), std::make_format_args(s_path));
+                     TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(s_path));
             break;
           case 2:
             Log::log(Log::ERROR | Log::SEV_MED, 0, "Model loader",
                      TL(MSG_RENDER_LOAD_IMAGE_ERROR),
-                     std::make_format_args(s_path));
+                     fmt::make_format_args(s_path));
             break;
           default:
             break;

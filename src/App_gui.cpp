@@ -1483,7 +1483,7 @@ void App::draw_gui() {
                 std::string path1 = err.path1().string();
                 Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
                          TL(MSG_GENERIC_DIR_DELETE_ERROR),
-                         std::make_format_args(path1));
+                         fmt::make_format_args(path1));
               }
               ((std::remove_const<std::remove_reference<
                     decltype(modmap)>::type>::type *)&modmap)
@@ -1566,7 +1566,7 @@ void App::draw_gui() {
                 std::string path1 = err.path1().string();
                 Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
                          TL(MSG_GENERIC_DELETE_ERROR),
-                         std::make_format_args(path1));
+                         fmt::make_format_args(path1));
               }
               ((std::remove_const<std::remove_reference<
                     decltype(texmap)>::type>::type *)&texmap)
@@ -1619,7 +1619,7 @@ void App::draw_gui() {
           std::string path2 = err.path2().string();
           Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
                    TL(MSG_GENERIC_COPY_ERROR),
-                   std::make_format_args(path1, path2));
+                   fmt::make_format_args(path1, path2));
         }
       }
     }
@@ -1653,7 +1653,7 @@ void App::draw_gui() {
                 std::string path1 = err.path1().string();
                 Log::log(Log::ERROR | Log::SEV_MED, 0, "App",
                          TL(MSG_GENERIC_DELETE_ERROR),
-                         std::make_format_args(path1));
+                         fmt::make_format_args(path1));
               }
               if (name == selected_scene->selected_sheet)
                 selected_scene->selected_sheet = "";

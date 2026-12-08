@@ -97,7 +97,8 @@ private:
   bool mousebuttonL = false;
   bool mousebuttonR = false;
   bool mousebuttonLclick = false;
-  atomic_bool is_busy = true;
+  // atomic_bool is_busy = true;
+  bool is_busy = true;
   int next_sheet_idx = 0;
   Renderer::rect_size size{640, 480};
   glm::vec2 last_mpos{0, 0};

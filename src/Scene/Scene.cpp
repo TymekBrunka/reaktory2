@@ -194,7 +194,7 @@ write_file_if_not_exists_reported(const std::filesystem::path &filepath,
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
              err.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
                                : TL(MSG_GENERIC_WRITE_ERROR),
-             std::make_format_args(path));
+             fmt::make_format_args(path));
     return false;
   }
   return true;
@@ -211,7 +211,7 @@ bool Scene::create_folder_structure(const std::u8string &name,
   } catch (std::filesystem::filesystem_error &err) {
     std::string path1 = err.path1().string();
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-             TL(MSG_SCENE_DIR_CREATE_ERROR), std::make_format_args(path1));
+             TL(MSG_SCENE_DIR_CREATE_ERROR), fmt::make_format_args(path1));
     return false;
   }
 
@@ -253,12 +253,12 @@ Scene::Scene(const std::string &name) {
   current_folder = FileUtils::APP_ROOT / "scenes" / name_;
   if (!create_folder_structure(name_, current_folder)) {
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene", TL(MSG_SCENE_CREATE_ERROR),
-             std::make_format_args(name));
+             fmt::make_format_args(name));
     throw std::runtime_error("");
   }
 
   Log::log(Log::DEFAULT, 0, "Scene", TL(MSG_SCENE_OPEN_SUCCESS),
-           std::make_format_args(name));
+           fmt::make_format_args(name));
 
   resMan = std::move(ResourceManager{current_folder});
   resMan.do_copy_files = false;
@@ -289,7 +289,7 @@ Scene::Scene(const std::string &name) {
                             &rr, path.c_str(), "bt")) {
             const char *str = lua_tostring(L, -1);
             Log::log(Log::ERROR | Log::SEV_MED, 0, "Lua", TL(MSG_RAW),
-                     std::make_format_args(str));
+                     fmt::make_format_args(str));
             lua_pop(L, 1);
             delete[] res_fs.value().data;
             throw std::runtime_error("");
@@ -302,17 +302,17 @@ Scene::Scene(const std::string &name) {
           case -2:
             Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
                      TL(MSG_GENERIC_FILE_NOT_FOUND),
-                     std::make_format_args(path));
+                     fmt::make_format_args(path));
             break;
 
           case -1:
             Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-                     TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path));
+                     TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path));
             break;
 
           case 1:
             Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-                     TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path));
+                     TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path));
             break;
 
           default:
@@ -406,7 +406,7 @@ bool Scene::create_framebuffer() {
   glBindRenderbuffer(GL_RENDERBUFFER, 0);
 
   Log::log(Log::DEBUG, 0, "Scene", TL(MSG_SCENE_FRAMEBUFFER_CREATE_SUCCESS),
-           std::make_format_args(screen_canvas, color_canvas));
+           fmt::make_format_args(screen_canvas, color_canvas));
 
   return true;
 }
@@ -457,7 +457,7 @@ void Scene::resize_framebuffer(Renderer::rect_size size) {
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
   Log::log(Log::VERBOSE, 0, "Scene", TL(MSG_SCENE_FRAMEBUFFER_RESIZE),
-           std::make_format_args(screen_canvas, color_canvas, size.width,
+           fmt::make_format_args(screen_canvas, color_canvas, size.width,
                                  size.height));
 }
 
@@ -653,22 +653,22 @@ bool Scene::init(Renderer::Render &render) {
     switch (res_img_read.error()) {
     case -2:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-               TL(MSG_GENERIC_FILE_NOT_FOUND), std::make_format_args(path));
+               TL(MSG_GENERIC_FILE_NOT_FOUND), fmt::make_format_args(path));
       break;
 
     case -1:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-               TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path));
+               TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path));
       break;
 
     case 1:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-               TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path));
+               TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path));
       break;
 
     case 2:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-               TL(MSG_RENDER_LOAD_IMAGE_ERROR), std::make_format_args(path));
+               TL(MSG_RENDER_LOAD_IMAGE_ERROR), fmt::make_format_args(path));
       break;
     default:
       break;
@@ -685,7 +685,7 @@ bool Scene::init(Renderer::Render &render) {
   if (!res_txt.has_value()) {
     std::string path = filepath.string();
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-             TL(MSG_RENDER_LOAD_IMAGE_ERROR), std::make_format_args(path));
+             TL(MSG_RENDER_LOAD_IMAGE_ERROR), fmt::make_format_args(path));
 
     free(res_img_read.value().pixels);
 
@@ -712,7 +712,7 @@ bool Scene::init(Renderer::Render &render) {
           std::string path_ = path;
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
                    TL(MSG_GENERIC_FILE_NOT_FOUND),
-                   std::make_format_args(path_));
+                   fmt::make_format_args(path_));
 
           free(res_img_read.value().pixels);
 
@@ -740,23 +740,23 @@ bool Scene::init(Renderer::Render &render) {
         case -2:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
                    TL(MSG_GENERIC_FILE_NOT_FOUND),
-                   std::make_format_args(path_));
+                   fmt::make_format_args(path_));
           break;
 
         case -1:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-                   TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path_));
+                   TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path_));
           break;
 
         case 1:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
-                   TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path_));
+                   TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path_));
           break;
 
         case 2:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
                    TL(MSG_RENDER_LOAD_IMAGE_ERROR),
-                   std::make_format_args(path_));
+                   fmt::make_format_args(path_));
           break;
         default:
           break;
@@ -773,7 +773,6 @@ bool Scene::init(Renderer::Render &render) {
   }
 
   initialised = true;
-  atomic_store(&is_busy, false);
 
   // // ---------------------- model test
   // auto e1 = resMan.ImportModel(FileUtils::RealFs{},
@@ -1252,7 +1251,7 @@ bool Scene::save() {
   if (!json_string) {
     int pos = 0;
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene", TL(MSG_PARSING_JSON_ERROR),
-             std::make_format_args(jsonerr.msg, jsonerr.code, pos));
+             fmt::make_format_args(jsonerr.msg, jsonerr.code, pos));
     return false;
   }
   yyjson_mut_doc_free(doc);
@@ -1268,7 +1267,7 @@ bool Scene::save() {
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Scene",
              res_fs.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
                                   : TL(MSG_GENERIC_WRITE_ERROR),
-             std::make_format_args(path));
+             fmt::make_format_args(path));
     free(json_string);
     return false;
   }

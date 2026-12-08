@@ -72,17 +72,17 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
         switch (res_blob.error()) {
         case -2:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-                   TL(MSG_GENERIC_FILE_NOT_FOUND), std::make_format_args(path));
+                   TL(MSG_GENERIC_FILE_NOT_FOUND), fmt::make_format_args(path));
           break;
 
         case -1:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-                   TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path));
+                   TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path));
           break;
 
         case 1:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-                   TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path));
+                   TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path));
           break;
 
         default:
@@ -100,7 +100,7 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
         Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
                  err.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
                                    : TL(MSG_GENERIC_WRITE_ERROR),
-                 std::make_format_args(path));
+                 fmt::make_format_args(path));
       }
     }
 
@@ -117,17 +117,17 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
         switch (res_blob.error()) {
         case -2:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-                   TL(MSG_GENERIC_FILE_NOT_FOUND), std::make_format_args(path));
+                   TL(MSG_GENERIC_FILE_NOT_FOUND), fmt::make_format_args(path));
           break;
 
         case -1:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-                   TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path));
+                   TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path));
           break;
 
         case 1:
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-                   TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path));
+                   TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path));
           break;
 
         default:
@@ -143,7 +143,7 @@ ResourceManager::ImportModel(const FileUtils::Fs &fs,
           Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
                    err.error() == -1 ? TL(MSG_GENERIC_OPEN_ERROR)
                                      : TL(MSG_GENERIC_WRITE_ERROR),
-                   std::make_format_args(path));
+                   fmt::make_format_args(path));
         }
       }
     }
@@ -211,21 +211,21 @@ ResourceManager::ImportTexture(const FileUtils::Fs &fs,
     switch (res_fs.error()) {
     case -2:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-               TL(MSG_GENERIC_FILE_NOT_FOUND), std::make_format_args(path));
+               TL(MSG_GENERIC_FILE_NOT_FOUND), fmt::make_format_args(path));
       break;
 
     case -1:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-               TL(MSG_GENERIC_OPEN_ERROR), std::make_format_args(path));
+               TL(MSG_GENERIC_OPEN_ERROR), fmt::make_format_args(path));
       break;
 
     case 1:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-               TL(MSG_GENERIC_READ_ERROR), std::make_format_args(path));
+               TL(MSG_GENERIC_READ_ERROR), fmt::make_format_args(path));
       break;
     case 2:
       Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-               TL(MSG_RENDER_LOAD_IMAGE_ERROR), std::make_format_args(path));
+               TL(MSG_RENDER_LOAD_IMAGE_ERROR), fmt::make_format_args(path));
       break;
     default:
       break;
@@ -239,7 +239,7 @@ ResourceManager::ImportTexture(const FileUtils::Fs &fs,
   if (!res_img.has_value()) {
     std::string path = filepath.to_string();
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-             TL(MSG_RENDER_LOAD_IMAGE_ERROR), std::make_format_args(path));
+             TL(MSG_RENDER_LOAD_IMAGE_ERROR), fmt::make_format_args(path));
     return std::unexpected(3);
   }
 
@@ -279,7 +279,7 @@ ResourceManager::ImportTexture(const FileUtils::Fs &fs,
   if (!res_img.has_value()) {
     std::string path = filepath.to_string();
     Log::log(Log::ERROR | Log::SEV_MED, 0, "Resource manager",
-             TL(MSG_RENDER_LOAD_IMAGE_ERROR), std::make_format_args(path));
+             TL(MSG_RENDER_LOAD_IMAGE_ERROR), fmt::make_format_args(path));
     return std::unexpected(3);
   }
 
