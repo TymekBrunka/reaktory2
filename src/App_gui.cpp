@@ -834,6 +834,21 @@ void App::draw_gui() {
 
       ImGui::EndMenu();
     }
+
+    ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(ImGuiCol_Header));
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetColorU32(ImGuiCol_WindowBg));
+    ImGui::SameLine();
+    if (ImGui::Button("     O programie", ImVec2(100, 21))) {
+      ImGui::PopStyleColor(2);
+      current_modal = "O programie";
+    } else
+      ImGui::PopStyleColor(2);
+
+    ImVec2 bpos = ImGui::GetItemRectMin();
+    ImGui::GetWindowDrawList()->AddImage((ImTextureRef)icon_tex,
+                                         ImVec2(bpos.x + 2, bpos.y + 1),
+                                         ImVec2(bpos.x + 19, bpos.y + 20));
+
     ImGui::EndMainMenuBar();
   }
 

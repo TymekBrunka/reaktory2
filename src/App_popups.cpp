@@ -3,6 +3,22 @@
 #include <FileUtils.hpp>
 #include <string>
 
+static bool CenteredButton(const char *label) {
+  ImGui::SetCursorPosX(
+      (ImGui::GetWindowSize().x - ImGui::CalcTextSize(label).x) / 2);
+  return ImGui::Button(label);
+}
+
+static ImVec2 CharSize(10, 16);
+void App::draw_text_font(const char *text) {
+  while (*(text++) != '\0') {
+    ImGui::Image(
+        (ImTextureRef)Scene::m_text_texture, CharSize,
+        ImVec2((*text % 16) * 0.0625, (*text / 16) * 0.0625),
+        ImVec2(((*text % 16) + 1) * 0.0625, ((*text / 16) + 1) * 0.0625));
+  }
+};
+
 void App::draw_popup() {
   static char name_buffer[200] = {0};
   static std::string owned_string;
@@ -91,6 +107,32 @@ void App::draw_popup() {
           ImGui::EndPopup();
           break;
         }
+        owned_string = std::string();
+        ImGui::CloseCurrentPopup();
+        current_modal = nullptr;
+      }
+
+      ImGui::EndPopup();
+    }
+
+    if (ImGui::BeginPopupModal("O programie", NULL,
+                               ImGuiWindowFlags_AlwaysAutoResize)) {
+
+      if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+        owned_string = std::string();
+        ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+        current_modal = nullptr;
+        break;
+      }
+
+      const float width = 400;
+      ImGui::SetCursorPos(ImVec2((width - 100) / 2, 60));
+      ImGui::Image((ImTextureRef)icon_tex, ImVec2(100, 100));
+      draw_text_font("hej");
+
+      ImGui::SetCursorPos(ImVec2(8, 30));
+      if (ImGui::Button("x", ImVec2(width, 20))) {
         owned_string = std::string();
         ImGui::CloseCurrentPopup();
         current_modal = nullptr;
