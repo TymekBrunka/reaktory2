@@ -61,27 +61,49 @@ if (CMAKE_BUILD_TYPE STREQUAL "Release")
 endif()
 
 bytepack_(
+  OUTPUT Licenses
+  DIRNAME TRUE
+  SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/lua_cmake/lua/LICENSE.txt
+    ${bzip2_SOURCE_DIR}/LICENSE
+    ${zstd_SOURCE_DIR}/LICENSE
+    ${zlib_SOURCE_DIR}/LICENSE
+    ${mimalloc_SOURCE_DIR}/LICENSE
+    ${fmt_SOURCE_DIR}/LICENSE
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/sqlite3_cmake/src/PUBLIC_DOMAIN.txt
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/yyjson/LICENSE
+    ${glm_SOURCE_DIR}/copying.txt
+    ${glfw3_SOURCE_DIR}/LICENSE.md
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/glad/LICENSE.txt
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui/LICENSE.txt
+    ${imguizmo_SOURCE_DIR}/LICENSE
+    ${assimp_SOURCE_DIR}/LICENSE
+    ${libzip_SOURCE_DIR}/LICENSE
+    ${OpenXLSX_SOURCE_DIR}/LICENSE.md
+)
+
+bytepack_(
   OUTPUT shaders
   SOURCES
-    assets/shaders/text.vs
-    assets/shaders/text.fs
-    assets/shaders/selection_bb.vs
-    assets/shaders/selection_bb.fs
-    assets/shaders/simple.vs
-    assets/shaders/simple.fs
-    assets/shaders/skybox.vs
-    assets/shaders/skybox.fs
-    # assets/shaders/skinless.vs
-    assets/shaders/skinning.vs
-    assets/shaders/skinning.fs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/text.vs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/text.fs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/selection_bb.vs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/selection_bb.fs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/simple.vs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/simple.fs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/skybox.vs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/skybox.fs
+   # ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/skinless.vs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/skinning.vs
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/skinning.fs
 )
 
 bytepack_(
   OUTPUT staticassets_scene
   SOURCES
-    assets/example/scene.json
-    assets/example/skybox.png
-    assets/example/excel_sheets/data.xlsx
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/example/scene.json
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/example/skybox.png
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/example/excel_sheets/data.xlsx
 )
 
 imgpack_(
@@ -89,16 +111,16 @@ imgpack_(
   CHANNELS 4
   FLIP y
   SOURCES
-    assets/images/icons.png
-    assets/images/keybind_icons.png
-    assets/images/placeholder.png
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/images/icons.png
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/images/keybind_icons.png
+   ${CMAKE_CURRENT_SOURCE_DIR}/assets/images/placeholder.png
 )
 
 bytepack_(
   OUTPUT images_bigger
   SOURCES
-    assets/images/scene_new.png
-    assets/images/font.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/images/scene_new.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/images/font.png
 )
 
 imgpack_(
@@ -106,7 +128,7 @@ imgpack_(
   CHANNELS 4
   FLIP n
   SOURCES
-    assets/images/icon.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/images/icon.png
 )
 
 imgpack_(
@@ -114,24 +136,24 @@ imgpack_(
   CHANNELS 4
   FLIP n
   SOURCES
-    assets/images/placeholder2.png
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/images/placeholder2.png
 )
 
 bytepack_(
   OUTPUT lua_cpml
   SOURCES
-    assets/scripts/cpml/init.lua
-    assets/scripts/cpml/modules/color.lua
-    assets/scripts/cpml/modules/constants.lua
-    assets/scripts/cpml/modules/intersect.lua
-    assets/scripts/cpml/modules/mat4.lua
-    assets/scripts/cpml/modules/mesh.lua
-    assets/scripts/cpml/modules/octree.lua
-    assets/scripts/cpml/modules/quat.lua
-    assets/scripts/cpml/modules/simplex.lua
-    assets/scripts/cpml/modules/utils.lua
-    assets/scripts/cpml/modules/vec2.lua
-    assets/scripts/cpml/modules/vec3.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/init.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/color.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/constants.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/intersect.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/mat4.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/mesh.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/octree.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/quat.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/simplex.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/utils.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/vec2.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/vec3.lua
 )
 
 add_library(pfd OBJECT
@@ -289,7 +311,7 @@ target_precompile_headers(Scene REUSE_FROM logging)
 
 bytepack_(
   OUTPUT layout_ini
-  SOURCES assets/imgui.ini
+  SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/assets/imgui.ini
 )
 
 add_library(App STATIC

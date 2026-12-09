@@ -128,7 +128,7 @@ public:
 
   bool init();
 
-  void draw_text_font(const char *text);
+  void draw_text_font(float scale, ImU32 color, const char *text);
   void draw_self();
   void draw_object_tree(Object *node, int idx, bool is_descendant = false);
   void run();

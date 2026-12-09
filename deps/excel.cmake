@@ -1,28 +1,6 @@
 #excel
 set(CPM_USE_LOCAL_PACKAGES OFF)
 
-message(bzip2)
-CPMAddPackage(
-  NAME bzip2
-  VERSION 1.0
-  GIT_REPOSITORY git://sourceware.org/git/bzip2.git
-  GIT_TAG f5dfc96063fef2d9c5446d0733867d899ef9b942
-  DOWNLOAD_ONLY
-)
-
-add_library(bzip2_objs OBJECT
-  ${bzip2_SOURCE_DIR}/blocksort.c
-  ${bzip2_SOURCE_DIR}/huffman.c
-  ${bzip2_SOURCE_DIR}/crctable.c
-  ${bzip2_SOURCE_DIR}/randtable.c
-  ${bzip2_SOURCE_DIR}/compress.c
-  ${bzip2_SOURCE_DIR}/decompress.c
-  ${bzip2_SOURCE_DIR}/bzlib.c
-)
-target_include_directories(bzip2_objs PUBLIC ${bzip2_SOURCE_DIR})
-add_library(bzip2 STATIC deps/dummy.c)
-target_link_libraries(bzip2 PUBLIC bzip2_objs)
-
 set(cmpath ${CMAKE_MODULE_PATH})
 list(PREPEND cmpath "${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-off/")
 set(CMAKE_MODULE_PATH ${cmpath} CACHE STRING "" FORCE)

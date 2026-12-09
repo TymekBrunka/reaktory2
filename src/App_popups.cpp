@@ -1,6 +1,7 @@
 #include "imgui.h"
 #include <App.hpp>
 #include <FileUtils.hpp>
+#include <cstring>
 #include <string>
 
 static bool CenteredButton(const char *label) {
@@ -10,12 +11,21 @@ static bool CenteredButton(const char *label) {
 }
 
 static ImVec2 CharSize(10, 16);
-void App::draw_text_font(const char *text) {
-  while (*(text++) != '\0') {
-    ImGui::Image(
-        (ImTextureRef)Scene::m_text_texture, CharSize,
-        ImVec2((*text % 16) * 0.0625, (*text / 16) * 0.0625),
-        ImVec2(((*text % 16) + 1) * 0.0625, ((*text / 16) + 1) * 0.0625));
+void App::draw_text_font(float scale, ImU32 color, const char *text) {
+  ImDrawList *drawlist = ImGui::GetWindowDrawList();
+  ImGui::Dummy(ImVec2(CharSize.x * strlen(text) * scale, CharSize.y * scale));
+  ImVec2 bpos = ImGui::GetItemRectMin();
+  for (int i = 0; *text != '\0'; i++) {
+    drawlist->AddImage(
+        (ImTextureRef)Scene::m_text_texture,
+        ImVec2(bpos.x + (i * CharSize.x * scale), bpos.y),
+        ImVec2(bpos.x + ((i + 1) * CharSize.x * scale),
+               bpos.y + (CharSize.y * scale)),
+        ImVec2((*text % 16) * 0.0625, 1.0 - ((*text / 16) * 0.0625)),
+        ImVec2(((*text % 16) + 1) * 0.0625,
+               1.0 - (((*text / 16) + 1) * 0.0625)),
+        color);
+    text++;
   }
 };
 
@@ -118,7 +128,9 @@ void App::draw_popup() {
     if (ImGui::BeginPopupModal("O programie", NULL,
                                ImGuiWindowFlags_AlwaysAutoResize)) {
 
-      if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+      const float width = 400;
+      if (ImGui::IsKeyPressed(ImGuiKey_Escape) ||
+          ImGui::Button("x", ImVec2(width, 20))) {
         owned_string = std::string();
         ImGui::CloseCurrentPopup();
         ImGui::EndPopup();
@@ -126,19 +138,64 @@ void App::draw_popup() {
         break;
       }
 
-      const float width = 400;
-      ImGui::SetCursorPos(ImVec2((width - 100) / 2, 60));
-      ImGui::Image((ImTextureRef)icon_tex, ImVec2(100, 100));
-      draw_text_font("hej");
+      // ImGui::SetCursorPos(ImVec2((width - 100) / 2, 60));
+      ImGui::Image((ImTextureRef)icon_tex, ImVec2(64, 64));
+      // ImGui::SetCursorPosX((width - 160) / 2);
+      ImGui::SameLine();
+      draw_text_font(2, ImColor(200, 100, 100), "REAKTORY");
+      ImGui::SameLine();
+      ImGui::SetCursorPos(ImVec2(width - 120, ImGui::GetCursorPos().y + 10));
+      draw_text_font(1, ImColor(100, 100, 100), "wersja 0.0.0");
+      ImGui::SetCursorPos(ImVec2(80, 90));
+      draw_text_font(1.4, ImColor(75, 100, 200), "Autor: Tymoteusz Brunka");
+      ImGui::SetCursorPos(ImVec2(8, 130));
 
-      ImGui::SetCursorPos(ImVec2(8, 30));
-      if (ImGui::Button("x", ImVec2(width, 20))) {
-        owned_string = std::string();
-        ImGui::CloseCurrentPopup();
-        current_modal = nullptr;
+      ImGui::SeparatorText(" Na temat programu ");
+
+      ImGui::TextWrapped("%s", "Aplikacja do wizualizacji danych (z arkuszy "
+                               "excel) w przestrzeni 3D za pomocą "
+                               "scen.");
+      ImGui::Dummy(ImVec2(0, 2));
+
+      ImGui::TextWrapped(
+          "%s", "Scena składa się z objektów odpowiedzialnych za "
+                "przedstawienie (ale też nie ograniczone do) modelu reaktora.");
+      ImGui::Dummy(ImVec2(0, 2));
+
+      ImGui::TextWrapped(
+          "%s",
+          "Aplikacja pozwala też na wybranie tabeli (arkusz excel), a z niej "
+          "wiersza, na którego podstawie ustawiane są przedstawiane wartości.");
+      ImGui::Dummy(ImVec2(0, 2));
+      ImGui::SeparatorText(" Podziękowania ");
+      ImGui::Dummy(ImVec2(0, 2));
+
+      ImGui::TextUnformatted(
+          "Do stworzenia aplikacji zostały wykorzystane następujące zasoby:");
+
+      if (ImGui::BeginChild("##about_program_child", ImVec2(width, 200))) {
+        if (ImGui::BeginTable("##credits", 3, ImGuiTableFlags_Borders)) {
+          ImGui::TableSetupColumn("Zasób");
+          ImGui::TableSetupColumn("Autor");
+          ImGui::TableSetupColumn("Licencja");
+          ImGui::TableHeadersRow();
+          ImGui::TableNextRow();
+          ImGui::TableSetColumnIndex(0);
+          ImGui::TextUnformatted("Dear Imgui (" IMGUI_VERSION ")");
+          ImGui::TableNextColumn();
+          ImGui::TextUnformatted("Omar Ocornut");
+          ImGui::TableNextColumn();
+          ImGui::TextUnformatted("MIT");
+          ImGui::EndTable();
+        }
       }
+      ImGui::EndChild();
 
       ImGui::EndPopup();
     }
   } while (0);
+
+  if (ImGui::BeginPopup("licence_mit")) {
+    ImGui::EndPopup();
+  }
 }

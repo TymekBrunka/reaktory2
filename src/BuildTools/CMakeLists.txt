@@ -15,7 +15,7 @@ target_link_libraries(translator PRIVATE yyjson)
 function(bytepack_)
   cmake_parse_arguments(
     PA
-    "" #boolean
+    "DIRNAME;" #boolean
     "OUTPUT;" #single value
     "SOURCES" #multiple values
     "${ARGN}"
@@ -23,14 +23,22 @@ function(bytepack_)
   set(OUTDIR ${CMAKE_CURRENT_BINARY_DIR}/built_assets/)
   file(MAKE_DIRECTORY ${OUTDIR})
 
+  set(ARG_S ${OUTDIR}${PA_OUTPUT})
+
+  if (PA_DIRNAME)
+    list(APPEND ARG_S "-dirname")
+  endif()
+
   set(SOURCES "")
   foreach(src ${PA_SOURCES})
-    list(APPEND SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${src}")
+    list(APPEND SOURCES "${src}")
+    list(APPEND ARG_S "${src}")
   endforeach()
+  # list(APPEND ARG_S ${PA_SOURCES})
 
   add_custom_command(
     OUTPUT ${OUTDIR}${PA_OUTPUT}.h ${OUTDIR}/${PA_OUTPUT}.c
-    COMMAND bytepack ${OUTDIR}${PA_OUTPUT} ${SOURCES}
+    COMMAND bytepack ${ARG_S}
 
     DEPENDS ${SOURCES} bytepack
     VERBATIM
@@ -54,7 +62,7 @@ function(imgpack_)
 
   set(SOURCES "")
   foreach(src ${PA_SOURCES})
-    list(APPEND SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${src}")
+    list(APPEND SOURCES "${src}")
   endforeach()
 
   add_custom_command(

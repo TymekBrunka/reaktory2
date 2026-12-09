@@ -22,7 +22,7 @@
 #include <string>
 #include <string_view>
 
-#include <sqlite3.h>
+// #include <sqlite3.h>
 
 #include "GLFW/glfw3.h"
 #include "ImGuiConsoleLogger.cpp"
@@ -260,12 +260,12 @@ bool App::init() {
 
   init_logger();
 
-  if (sqlite3_step(
-          (sqlite3_stmt *)file_logger_data.sqlite3_preppared_statement)) {
-    std::cerr << "sqlite3 error: "
-              << sqlite3_errmsg((sqlite3 *)file_logger_data.sqlite3_conn)
-              << "\n";
-  }
+  // if (sqlite3_step(
+  //         (sqlite3_stmt *)file_logger_data.sqlite3_preppared_statement)) {
+  //   std::cerr << "sqlite3 error: "
+  //             << sqlite3_errmsg((sqlite3 *)file_logger_data.sqlite3_conn)
+  //             << "\n";
+  // }
 
   if (!Renderer::Render::Init())
     return false;
@@ -285,7 +285,7 @@ bool App::init() {
   style.Colors[ImGuiCol_MenuBarBg] = ImColor(0xFF181310);
   style.Colors[ImGuiCol_TableHeaderBg] = ImColor(0x80110905);
 
-  // adjustAccent(0.05, 0.95, 0.02);
+  // adjustAccent(0.00, 0.95, -0.2);
   adjustAccent(0.39, 1.2, -0.2);
   // adjustAccent(0.72, 1, -0.2);
 

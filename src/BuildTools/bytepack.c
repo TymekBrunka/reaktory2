@@ -28,11 +28,59 @@ void get_file_name(const char *filepath, char *out, size_t out_buf_len) {
   snprintf(out, out_buf_len, "%s", &filepath[start]);
 }
 
+void get_dirname(const char *filepath, char *out, size_t out_buf_len) {
+  size_t start = 0;
+  size_t length = strlen(filepath);
+  size_t end = length - 1;
+  int finished = 0;
+  while (!finished) {
+    for (intptr_t i = end; i >= 0; i--) {
+      if (filepath[i] == '/'
+#ifdef _WIN32
+          || filepath[i] == '\\'
+#endif
+      ) {
+        end = i;
+        break;
+      } else if (i == 0)
+        break;
+    }
+
+    int possibly_hash = 0;
+    for (intptr_t i = ((intptr_t)end) - 1; i >= 0; i--) {
+      if (filepath[i + 1] >= '0' && filepath[i + 1] <= '9')
+        possibly_hash = 1;
+      if (filepath[i] == '/'
+#ifdef _WIN32
+          || filepath[i] == '\\'
+#endif
+      ) {
+        start = i + 1;
+        if ((end - start == 4 && possibly_hash) ||
+            (filepath[i + 1] >= '0' && filepath[i + 1] <= '9')) {
+          possibly_hash = 0;
+          end = i;
+          break;
+        }
+        finished = 1;
+        break;
+      } else if (i == 0)
+        break;
+    }
+  }
+
+  // memcpy(out, &filepath[start], length - start);
+  // out[length] = '\0';
+  snprintf(out, out_buf_len, "%.*s_dir", end - start, &filepath[start]);
+  fprintf(stderr, "my new %s dir is %s\n", filepath, out);
+}
+
 void name2cident(char *name, char *out) {
   char *c = name;
   while (*c != '\0') {
     *out = *c;
-    if ((*c < '0' || *c > '9') && (*c < 'a' || *c > 'z') && (*c < 'A' || *c > 'Z'))
+    if ((*c < '0' || *c > '9') && (*c < 'a' || *c > 'z') &&
+        (*c < 'A' || *c > 'Z'))
       *out = '_';
     c++;
     out++;
@@ -94,15 +142,22 @@ int main(int argc, char **argv) {
           "#include <stdlib.h>\n\n",
           formated_string, formated_string);
 
+  int use_dirname = 0;
+  if (!strcmp(argv[2], "-dirname"))
+    use_dirname = 1;
+
   unsigned char *blob;
   size_t bytes_read;
-  for (int i = 2; i < argc; i++) {
+  for (int i = use_dirname ? 3 : 2; i < argc; i++) {
     if (read_file(argv[i], &blob, &bytes_read)) {
       fprintf(stderr, "bytepack: skipped file %s\n", argv[i]);
       continue;
     }
 
-    get_file_name(argv[i], formated_string, 1024);
+    if (use_dirname)
+      get_dirname(argv[i], formated_string, 1024);
+    else
+      get_file_name(argv[i], formated_string, 1024);
     name2cident(formated_string, formated_string);
     fprintf(hfile,
             "extern const size_t %s_size;\n"
@@ -114,7 +169,9 @@ int main(int argc, char **argv) {
             "const unsigned char %s_data[%ld] = {",
             formated_string, bytes_read, formated_string, bytes_read + 1);
 
-    unsigned char *end = &blob[bytes_read]; //since last byte is null terminator (in case its c style string)
+    unsigned char *end =
+        &blob[bytes_read]; // since last byte is null terminator (in case its c
+                           // style string)
     for (unsigned char *uc = blob; uc <= end; uc++) {
       fprintf(cfile, "0x%0.2x, ", *uc);
     }
@@ -127,7 +184,10 @@ int main(int argc, char **argv) {
   fclose(hfile);
   fclose(cfile);
 
-  fprintf(stderr, "bytepack: \x1b[32msuccesfully wrote files \x1b[34m%s\x1b[32m and \x1b[34m%s\x1b[0m\n", c_file_path, h_file_path);
+  fprintf(stderr,
+          "bytepack: \x1b[32msuccesfully wrote files \x1b[34m%s\x1b[32m and "
+          "\x1b[34m%s\x1b[0m\n",
+          c_file_path, h_file_path);
 
   return 0;
 }
