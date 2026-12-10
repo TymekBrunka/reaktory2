@@ -61,28 +61,6 @@ if (CMAKE_BUILD_TYPE STREQUAL "Release")
 endif()
 
 bytepack_(
-  OUTPUT Licenses
-  DIRNAME TRUE
-  SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/deps/lua_cmake/lua/LICENSE.txt
-    ${bzip2_SOURCE_DIR}/LICENSE
-    ${zstd_SOURCE_DIR}/LICENSE
-    ${zlib_SOURCE_DIR}/LICENSE
-    ${mimalloc_SOURCE_DIR}/LICENSE
-    ${fmt_SOURCE_DIR}/LICENSE
-    ${CMAKE_CURRENT_SOURCE_DIR}/deps/sqlite3_cmake/src/PUBLIC_DOMAIN.txt
-    ${CMAKE_CURRENT_SOURCE_DIR}/deps/yyjson/LICENSE
-    ${glm_SOURCE_DIR}/copying.txt
-    ${glfw3_SOURCE_DIR}/LICENSE.md
-    ${CMAKE_CURRENT_SOURCE_DIR}/deps/glad/LICENSE.txt
-    ${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui/LICENSE.txt
-    ${imguizmo_SOURCE_DIR}/LICENSE
-    ${assimp_SOURCE_DIR}/LICENSE
-    ${libzip_SOURCE_DIR}/LICENSE
-    ${OpenXLSX_SOURCE_DIR}/LICENSE.md
-)
-
-bytepack_(
   OUTPUT shaders
   SOURCES
    ${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/text.vs
@@ -314,6 +292,35 @@ bytepack_(
   SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/assets/imgui.ini
 )
 
+bytepack_(
+  OUTPUT Licenses
+  DIRNAME TRUE
+  SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/lua_cmake/lua/LICENSE.txt
+    ${bzip2_SOURCE_DIR}/LICENSE
+    ${zstd_SOURCE_DIR}/LICENSE
+    ${zlib_SOURCE_DIR}/LICENSE
+    ${mimalloc_SOURCE_DIR}/LICENSE
+    ${fmt_SOURCE_DIR}/LICENSE
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/sqlite3_cmake/src/PUBLIC_DOMAIN.txt
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/yyjson/LICENSE
+    ${glm_SOURCE_DIR}/copying.txt
+    ${glfw3_SOURCE_DIR}/LICENSE.md
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/glad/LICENSE.txt
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/imgui/LICENSE.txt
+    ${imguizmo_SOURCE_DIR}/LICENSE
+    ${assimp_SOURCE_DIR}/LICENSE
+    ${libzip_SOURCE_DIR}/LICENSE
+    ${OpenXLSX_SOURCE_DIR}/LICENSE.md
+)
+
+add_library(LicenseVersions STATIC
+  src/LicenseVersions.cpp
+  src/LicenseVersions.hpp
+)
+target_include_directories(LicenseVersions PUBLIC src)
+target_link_libraries(LicenseVersions PRIVATE lua bzip2 libzstd_static zlibstatic sqlite3 yyjson glm::glm glfw glad imgui yyjson)
+
 add_library(App STATIC
   src/App.hpp
   src/App.cpp
@@ -321,7 +328,7 @@ add_library(App STATIC
   src/App_popups.cpp
 )
 target_include_directories(App PUBLIC src)
-target_link_libraries(App PRIVATE pfd libzip::zip sqlite3 PUBLIC Scene icon_img logging renderer imgui fileutils images images_bigger mimalloc-static layout_ini)
+target_link_libraries(App PRIVATE pfd libzip::zip sqlite3 Licenses LicenseVersions PUBLIC Scene icon_img logging renderer imgui fileutils images images_bigger mimalloc-static layout_ini)
 target_precompile_headers(App REUSE_FROM logging)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Release")

@@ -1,7 +1,10 @@
 #include "imgui.h"
 #include <App.hpp>
 #include <FileUtils.hpp>
+#include <LicenseVersions.hpp>
+#include <Licenses.h>
 #include <cstring>
+#include <iostream>
 #include <string>
 
 static bool CenteredButton(const char *label) {
@@ -29,11 +32,118 @@ void App::draw_text_font(float scale, ImU32 color, const char *text) {
   }
 };
 
+struct Credit {
+  const char *subject = nullptr;
+  const char *authors = nullptr;
+  const char *use_case = "";
+  const char *license_name = nullptr;
+  const unsigned char *license = nullptr;
+};
+
+Credit credits_licenses[] = {
+    {.subject = imgui_version_string,
+     .authors = "Omar Ocornut",
+     .use_case = "Interfejs użytkownika (okienka) w całej aplikacji",
+     .license_name = "MIT",
+     .license = imgui_dir_data},
+
+    {.subject = glfw3_version_string,
+     .authors = "Marcus Geelnard, Camilla Löwy",
+     .use_case = "biblioteka do tworzenia i zarządzania oknami aplikacji",
+     .license_name = "zlib",
+     .license = glfw3_dir_data},
+
+    {
+        .subject = glm_version_string,
+        .authors = "G-Truc Creation",
+        .use_case = "biblioteka do operacji matematycznych (typowych dla "
+                    "aplikacji graficznych)",
+        .license_name = "Radosny królik (zmodyfikowana MIT) / MIT",
+        .license = glm_dir_data,
+    },
+
+    {.subject = lua_version_string,
+     .authors = "R. Ierusalimschy, L. H. de Figueiredo, W. Celes",
+     .use_case = "Interpreter użyty do skryptów",
+     .license_name = "MIT",
+     .license = lua_dir_data},
+
+    {.subject = assimp_version_string,
+     .authors = "assimp team",
+     .use_case = "biblioteka do ładowania i zapisywania modeli 3D",
+     .license_name = "3-klauzolowa BSD",
+     .license = assimp_dir_data},
+
+    {.subject = imguizmo_version_string,
+     .authors = "Cedric Guillemet",
+     .use_case = "Trójwymiarowy kursor do przemieszczania, obracania i "
+                 "skalowania objektów",
+     .license_name = "MIT",
+     .license = imguizmo_dir_data},
+
+    {.subject = yyjson_version_string,
+     .authors = "Yaoyuan Guo",
+     .use_case =
+         "Parser i generator json (użyty do wczytywania i zapisywania sceny)",
+     .license_name = "MIT",
+     .license = yyjson_dir_data},
+
+    {.subject = openxlsx_version_string,
+     .authors = "Lars Uffmann",
+     .use_case = "Czytnik plików xlsx (arkuszy excel)",
+     .license_name = "3-klauzulowa BSD",
+     .license = openxlsx_dir_data},
+
+    {.subject = libzip_version_string,
+     .authors = "Dieter Baron, Thomas Klausner",
+     .use_case = "biblioteka do odczytu i zapisu archiwów zip",
+     .license_name = "3-klauzulowa BSD",
+     .license = libzip_dir_data},
+
+    {.subject = fmt_version_string,
+     .authors = "Victor Zverovich",
+     .use_case = "szybszy formater ciągów znaków",
+     .license_name = "MIT",
+     .license = fmt_dir_data},
+
+    {.subject = sqlite3_version_string,
+     .authors = "Hwaci",
+     .use_case = "baza danych (na chwilę obeną nie jest używana)",
+     .license_name = "(brak - domena publiczna)",
+     .license = src_dir_data},
+
+    {.subject = zlib_version_string,
+     .authors = "Jean-loup Gailly, Mark Adler",
+     .use_case = "biblioteka, algorytm do (de)kompresji bezstratnej",
+     .license_name = "zlib / libpng",
+     .license = zlib_dir_data},
+
+    {.subject = zstd_version_string,
+     .authors = "Facebook",
+     .use_case = "biblioteka, algorytm do (de)kompresji bezstratnej",
+     .license_name = "3-klauzulowa BSD",
+     .license = zstd_dir_data},
+
+    {.subject = bzip2_version_string,
+     .authors = "Julian R Seward",
+     .use_case = "biblioteka, algorytm do (de)kompresji bezstratnej",
+     .license_name = "3-klauzulowa BSD",
+     .license = bzip2_dir_data},
+
+    {.subject = mimalloc_version_string,
+     .authors = "Microsoft",
+     .use_case = "szybszy alokator (w razie w)",
+     .license_name = "MIT",
+     .license = mimalloc_dir_data},
+};
+
 void App::draw_popup() {
+  static Credit *current_license = nullptr;
   static char name_buffer[200] = {0};
   static std::string owned_string;
+  bool has_license_popup_been_added_this_frame = false;
 
-  if (current_modal)
+  if (current_modal && current_modal != previous_modal)
     ImGui::OpenPopup(current_modal);
 
   ImVec2 center = ImGui::GetMainViewport()->GetCenter();
@@ -129,8 +239,9 @@ void App::draw_popup() {
                                ImGuiWindowFlags_AlwaysAutoResize)) {
 
       const float width = 400;
-      if (ImGui::IsKeyPressed(ImGuiKey_Escape) ||
-          ImGui::Button("x", ImVec2(width, 20))) {
+      if ((ImGui::IsKeyPressed(ImGuiKey_Escape) ||
+           ImGui::Button("x", ImVec2(width, 20))) &&
+          !current_license) {
         owned_string = std::string();
         ImGui::CloseCurrentPopup();
         ImGui::EndPopup();
@@ -176,16 +287,64 @@ void App::draw_popup() {
       if (ImGui::BeginChild("##about_program_child", ImVec2(width, 200))) {
         if (ImGui::BeginTable("##credits", 3, ImGuiTableFlags_Borders)) {
           ImGui::TableSetupColumn("Zasób");
-          ImGui::TableSetupColumn("Autor");
+          ImGui::TableSetupColumn("Autorstwo");
           ImGui::TableSetupColumn("Licencja");
           ImGui::TableHeadersRow();
-          ImGui::TableNextRow();
-          ImGui::TableSetColumnIndex(0);
-          ImGui::TextUnformatted("Dear Imgui (" IMGUI_VERSION ")");
-          ImGui::TableNextColumn();
-          ImGui::TextUnformatted("Omar Ocornut");
-          ImGui::TableNextColumn();
-          ImGui::TextUnformatted("MIT");
+          for (int i = 0; i < sizeof(credits_licenses) / sizeof(Credit); i++) {
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            if (ImGui::Selectable(credits_licenses[i].subject, false,
+                                  ImGuiSelectableFlags_SpanAllColumns)) {
+              current_license = &credits_licenses[i];
+              ImGui::OpenPopup("##license_details");
+            }
+
+            if (current_license && !has_license_popup_been_added_this_frame) {
+              if (ImGui::BeginPopupModal("##license_details", 0,
+                                         ImGuiWindowFlags_NoTitleBar |
+                                             ImGuiWindowFlags_AlwaysAutoResize |
+                                             ImGuiWindowFlags_NoResize)) {
+                has_license_popup_been_added_this_frame = true;
+                if (ImGui::IsKeyPressed(ImGuiKey_Escape) ||
+                    ImGui::Button("x")) {
+                  current_license = nullptr;
+                  ImGui::CloseCurrentPopup();
+                  ImGui::EndPopup();
+                } else {
+
+                  ImGui::TextUnformatted("Zasób: ");
+                  ImGui::SameLine();
+                  ImGui::TextUnformatted(current_license->subject);
+
+                  ImGui::TextUnformatted("Autorstwo: ");
+                  ImGui::SameLine();
+                  ImGui::TextUnformatted(current_license->authors);
+
+                  ImGui::TextUnformatted("Opis: ");
+                  ImGui::SameLine();
+                  ImGui::TextUnformatted(current_license->use_case);
+
+                  ImGui::TextUnformatted("Nazwa licencji: ");
+                  ImGui::SameLine();
+                  ImGui::TextUnformatted(current_license->license_name);
+
+                  ImGui::Dummy(ImVec2(400, 0));
+                  ImGui::SeparatorText(" Licencja ");
+                  ImGui::TextWrapped("%s",
+                                     (const char *)current_license->license);
+
+                  ImGui::EndPopup();
+                }
+              } else {
+                current_license = nullptr;
+              }
+            }
+
+            ImGui::TableNextColumn();
+            ImGui::TextWrapped("%s", credits_licenses[i].authors);
+            ImGui::TableNextColumn();
+            ImGui::TextWrapped("%s", credits_licenses[i].license_name);
+          }
           ImGui::EndTable();
         }
       }
@@ -194,8 +353,4 @@ void App::draw_popup() {
       ImGui::EndPopup();
     }
   } while (0);
-
-  if (ImGui::BeginPopup("licence_mit")) {
-    ImGui::EndPopup();
-  }
 }

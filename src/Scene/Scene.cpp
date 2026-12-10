@@ -379,8 +379,8 @@ bool Scene::create_framebuffer() {
 
   glGenTextures(1, &color_canvas);
   glBindTexture(GL_TEXTURE_2D, color_canvas);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16I, 640, 480, 0, GL_RG_INTEGER,
-               GL_INT, NULL);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16I, 640, 480, 0, GL_RG_INTEGER, GL_INT,
+               NULL);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D,
@@ -928,8 +928,7 @@ void Scene::render(Renderer::Render &render) {
 
     int pixel[2] = {0};
     glReadBuffer(GL_COLOR_ATTACHMENT1);
-    glReadPixels(mpos.width, mpos.height, 1, 1, GL_RG_INTEGER, GL_INT,
-                 &pixel);
+    glReadPixels(mpos.width, mpos.height, 1, 1, GL_RG_INTEGER, GL_INT, &pixel);
 
     // if (pixel[3] == 255) {
     objH obj = objH{.gen = (uint8_t)pixel[0], .idx = (int16_t)pixel[1]};
@@ -1116,6 +1115,7 @@ bool Scene::save() {
     Object *node = &objPool.get(objPool.rootH())[idx];
 
     yyjson_mut_val *node_json = yyjson_mut_arr_add_obj(doc, pool);
+    yyjson_mut_obj_add_int(doc, node_json, "obj_idx", (int)i);
     yyjson_mut_obj_add_str(doc, node_json, "name", node->name.c_str());
     yyjson_mut_obj_add_bool(doc, node_json, "collapsed", node->collapsed);
     if (node->script_class_idx != -1)

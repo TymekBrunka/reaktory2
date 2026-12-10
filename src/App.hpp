@@ -52,6 +52,7 @@ private:
   Renderer::rTexture2D icons;
   Renderer::rect_size in_window_cursor_pos{0, 0};
   const char *current_modal = nullptr;
+  const char *previous_modal = nullptr;
 
 public:
   struct {
