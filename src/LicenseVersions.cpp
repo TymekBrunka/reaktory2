@@ -33,3 +33,4 @@ const char *imguizmo_version_string = "imguizmo (1.9)";
 const char *assimp_version_string = "assimp (6.0.5)";
 const char *libzip_version_string = "libzip (1.11.3)";
 const char *openxlsx_version_string = "openxlsx (0.5.2)";
+const char *cpml_version_string = "cpml (0.9.0)";

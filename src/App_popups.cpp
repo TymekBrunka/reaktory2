@@ -7,6 +7,8 @@
 #include <iostream>
 #include <string>
 
+#include "CC03.cpp"
+
 static bool CenteredButton(const char *label) {
   ImGui::SetCursorPosX(
       (ImGui::GetWindowSize().x - ImGui::CalcTextSize(label).x) / 2);
@@ -57,9 +59,18 @@ Credit credits_licenses[] = {
         .subject = glm_version_string,
         .authors = "G-Truc Creation",
         .use_case = "biblioteka do operacji matematycznych (typowych dla "
-                    "aplikacji graficznych)",
+                    "aplikacji graficznych) w c++",
         .license_name = "Radosny królik (zmodyfikowana MIT) / MIT",
         .license = glm_dir_data,
+    },
+
+    {
+        .subject = cpml_version_string,
+        .authors = "Colby Klein",
+        .use_case = "biblioteka do operacji matematycznych (typowych dla "
+                    "aplikacji graficznych) w lua",
+        .license_name = "MIT",
+        .license = cpml_dir_data,
     },
 
     {.subject = lua_version_string,
@@ -135,7 +146,18 @@ Credit credits_licenses[] = {
      .use_case = "szybszy alokator (w razie w)",
      .license_name = "MIT",
      .license = mimalloc_dir_data},
-};
+
+    {.subject = "elyvisions skyboxes",
+     .authors = "elyvisions (Hugo Locurcio)",
+     .use_case = "domyślne tło sceny\n"
+                 "\n"
+                 "link do materiału (wymagany): "
+                 "https://opengameart.org/content/elyvisions-skyboxes\n"
+                 "zastosowane modyfikacje (wymagane): utworzono osobny obraz "
+                 "png zawierający 6 ścian kostki",
+     .license_name = "Creative Commons 3",
+     .license = CC03
+    }};
 
 void App::draw_popup() {
   static Credit *current_license = nullptr;
@@ -238,7 +260,7 @@ void App::draw_popup() {
     if (ImGui::BeginPopupModal("O programie", NULL,
                                ImGuiWindowFlags_AlwaysAutoResize)) {
 
-      const float width = 400;
+      const float width = 500;
       if ((ImGui::IsKeyPressed(ImGuiKey_Escape) ||
            ImGui::Button("x", ImVec2(width, 20))) &&
           !current_license) {
@@ -320,7 +342,7 @@ void App::draw_popup() {
                   ImGui::SameLine();
                   ImGui::TextUnformatted(current_license->authors);
 
-                  ImGui::TextUnformatted("Opis: ");
+                  ImGui::Text("%s", "Opis: ");
                   ImGui::SameLine();
                   ImGui::TextUnformatted(current_license->use_case);
 

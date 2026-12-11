@@ -2,8 +2,10 @@
 #include <FileUtils.hpp>
 #include <Logging.hpp>
 #include <chrono>
-#include <thread>
+#include <fmt/base.h>
+#include <fmt/chrono.h>
 #include <format>
+#include <thread>
 
 #ifdef _WIN32
 #define SEP "\\"
@@ -49,20 +51,18 @@ Log::write_fun App::log_file_writer =
       else if (tag & Log::SEV_MED)
         severity = "MEDIUM";
 
-      self->file << "[pid: " << logger.get_pid() << "][tid: "
-                 << std::hash<std::thread::id>{}(std::this_thread::get_id())
-                 << "][" << timestamp << "][" << context << "][" << log_level
-                 << "][" << severity << "] "
-                 << LOG_FMT(user_lang, message_idx, Log::, *args, is_formatted)
-                 << "\n";
-                 // << std::endl;
+      std::string content =
+          LOG_FMT(user_lang, message_idx, Log::, *args, is_formatted);
+      std::string content_en =
+          LOG_FMT(Log::LANG_EN, message_idx, Log::, *args, is_formatted);
 
-      self->file_en << "[pid: " << logger.get_pid() << "][tid: "
-                    << std::hash<std::thread::id>{}(std::this_thread::get_id())
-                    << "][" << timestamp << "][" << context << "][" << log_level
-                    << "][" << severity << "] "
-                    << LOG_FMT(Log::LANG_EN, message_idx, Log::, *args,
-                               is_formatted)
-                    << "\n";
-                    // << std::endl;
+      self->file << fmt::format(
+          "[pid: {}][tid: {}][{}][{}][{}][{}] {}\n", logger.get_pid(),
+          std::hash<std::thread::id>{}(std::this_thread::get_id()), timestamp,
+          context, log_level, severity, content);
+
+      self->file_en << fmt::format(
+          "[pid: {}][tid: {}][{}][{}][{}][{}] {}\n", logger.get_pid(),
+          std::hash<std::thread::id>{}(std::this_thread::get_id()), timestamp,
+          context, log_level, severity, content_en);
     };

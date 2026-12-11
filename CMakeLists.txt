@@ -120,18 +120,18 @@ imgpack_(
 bytepack_(
   OUTPUT lua_cpml
   SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/init.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/color.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/constants.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/intersect.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/mat4.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/mesh.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/octree.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/quat.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/simplex.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/utils.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/vec2.lua
-    ${CMAKE_CURRENT_SOURCE_DIR}/assets/scripts/cpml/modules/vec3.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/init.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/color.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/constants.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/intersect.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/mat4.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/mesh.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/octree.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/quat.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/simplex.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/utils.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/vec2.lua
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/modules/vec3.lua
 )
 
 add_library(pfd OBJECT
@@ -312,6 +312,7 @@ bytepack_(
     ${assimp_SOURCE_DIR}/LICENSE
     ${libzip_SOURCE_DIR}/LICENSE
     ${OpenXLSX_SOURCE_DIR}/LICENSE.md
+    ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/LICENSE.md
 )
 
 add_library(LicenseVersions STATIC
