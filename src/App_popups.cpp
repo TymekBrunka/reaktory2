@@ -138,7 +138,7 @@ Credit credits_licenses[] = {
     {.subject = bzip2_version_string,
      .authors = "Julian R Seward",
      .use_case = "biblioteka, algorytm do (de)kompresji bezstratnej",
-     .license_name = "3-klauzulowa BSD",
+     .license_name = "zmodyfikowana 3-klauzulowa BSD",
      .license = bzip2_dir_data},
 
     {.subject = mimalloc_version_string,
