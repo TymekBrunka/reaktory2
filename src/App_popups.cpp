@@ -260,7 +260,7 @@ void App::draw_popup() {
     if (ImGui::BeginPopupModal("O programie", NULL,
                                ImGuiWindowFlags_AlwaysAutoResize)) {
 
-      const float width = 500;
+      const float width = 600;
       if ((ImGui::IsKeyPressed(ImGuiKey_Escape) ||
            ImGui::Button("x", ImVec2(width, 20))) &&
           !current_license) {
@@ -334,6 +334,7 @@ void App::draw_popup() {
                   ImGui::EndPopup();
                 } else {
 
+                  ImGui::Dummy(ImVec2(width, 0));
                   ImGui::TextUnformatted("Zasób: ");
                   ImGui::SameLine();
                   ImGui::TextUnformatted(current_license->subject);
