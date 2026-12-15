@@ -1,7 +1,6 @@
 #include "ObjectPool.hpp"
 #include "Sheet.hpp"
 #include "glm/ext/vector_float4.hpp"
-#include "lua.h"
 #include <LuaBindings.hpp>
 #include <Scene.hpp>
 #include <cstring> // for memset bc cppussy cpp tries to destroy object that's not yet created (junk memory)
@@ -351,12 +350,19 @@ public:
     auto ud = LUAB_METHODCHECK(Object *, "ObjectRef");
     LUAB_MCARGCHECK(0);
     int variant = -1;
-    if (std::get_if<oEmptySlot>(&(*ud)->variant))
+    if (std::get_if<oEmptySlot>(&(*ud)->variant)) {
+      lua_pushnil(L);
+      return 1;
+    } else if (std::get_if<oNode>(&(*ud)->variant))
       variant = 0;
-    else if (std::get_if<oNode>(&(*ud)->variant))
-      variant = 1;
     else if (std::get_if<oModel>(&(*ud)->variant))
+      variant = 1;
+    else if (std::get_if<oDataPoint2>(&(*ud)->variant))
       variant = 2;
+    else if (std::get_if<Text3D>(&(*ud)->variant))
+      variant = 3;
+    else if (std::get_if<oPrefab>(&(*ud)->variant))
+      variant = 4;
     lua_pushnumber(L, variant);
     return 1;
   }
@@ -417,6 +423,15 @@ public:
       return 0;
     case 1:
       (*ud)->variant = oModel{};
+      return 0;
+    case 2:
+      (*ud)->variant = oDataPoint2{};
+      return 0;
+    case 3:
+      (*ud)->variant = Text3D{};
+      return 0;
+    case 4:
+      (*ud)->variant = oPrefab{};
       return 0;
     default:
       luaL_error(L, "invalid object variant index %d", (int)variant);
@@ -635,6 +650,12 @@ public:
       type = "[node]";
     else if (std::get_if<oModel>(&(*ud)->variant))
       type = "[model]";
+    else if (std::get_if<oDataPoint2>(&(*ud)->variant))
+      type = "[datapoint]";
+    else if (std::get_if<Text3D>(&(*ud)->variant))
+      type = "[text3D]";
+    else if (std::get_if<oPrefab>(&(*ud)->variant))
+      type = "[prefab]";
     lua_pushfstring(
         L,
         "ObjectRef {name = %s, variant = %s, parent = {gen = %d, idx = "
@@ -956,8 +977,8 @@ public:
   static int row_tostring(lua_State *L) {
     auto ud = LUAB_METHODCHECK(Sampler *, "Row");
     LUAB_MCARGCHECK(0);
-    lua_pushfstring(L, "Row {sheet = %s, width = %d}", (*ud)->sheet_name.c_str(),
-                    (*ud)->width);
+    lua_pushfstring(L, "Row {sheet = %s, width = %d}",
+                    (*ud)->sheet_name.c_str(), (*ud)->width);
     return 1;
   }
 
@@ -1032,6 +1053,82 @@ public:
     }
     return 1;
   }
+
+  static int text3d_tostring(lua_State *L) {
+    auto ud = LUAB_METHODCHECK(Text3D *, "Text3DRef");
+    LUAB_MCARGCHECK(0);
+    lua_pushfstring(L, "Text3DRef {text = \"%s\"}", (*ud)->string().c_str());
+    return 1;
+  }
+
+  static int text3d_get_text(lua_State *L) {
+    auto ud = LUAB_METHODCHECK(Text3D *, "Text3DRef");
+    LUAB_MCARGCHECK(0);
+    lua_pushstring(L, (*ud)->string().c_str());
+    return 1;
+  }
+
+  static int text3d_set_text(lua_State *L) {
+    auto ud = LUAB_METHODCHECK(Text3D *, "Text3DRef");
+    LUAB_MCARGCHECK(1);
+    const char *text = lua_tostring(L, 2);
+    if (!text) {
+      luaL_argerror(L, 2, "string");
+      return 0;
+    }
+    (*ud)->setText(text);
+    return 1;
+  }
+
+  static int prefab_tostring(lua_State *L) {
+    auto ud = LUAB_METHODCHECK(oPrefab *, "oPrefabRef");
+    LUAB_MCARGCHECK(0);
+    lua_pushfstring(
+        L, "oPrefabRef {idx = %d, root = ObjectHandle {gen = %d, idx = %d}}",
+        (int)(*ud)->idx, (int)(*ud)->root.gen, (int)(*ud)->root.idx);
+    return 1;
+  }
+
+  static int prefab_get_root(lua_State *L) {
+    auto ud = LUAB_METHODCHECK(oPrefab *, "oPrefabRef");
+    LUAB_MCARGCHECK(0);
+    objH *obj = (objH *)lua_newuserdata(L, sizeof(objH));
+    *obj = objH{.gen = (*ud)->root.gen, .idx = (*ud)->root.idx};
+    luaL_getmetatable(L, "ObjectHandle");
+    lua_setmetatable(L, -2);
+    return 1;
+  }
+
+  static int prefab_get_idx(lua_State *L) {
+    auto ud = LUAB_METHODCHECK(oPrefab *, "oPrefabRef");
+    LUAB_MCARGCHECK(0);
+    lua_pushnumber(L, (int)(*ud)->idx);
+    return 1;
+  }
+
+  static int prefab_set_idx(lua_State *L) {
+    auto ud = LUAB_METHODCHECK(oPrefab *, "oPrefabRef");
+    int isnum;
+    auto idx = lua_tointegerx(L, 2, &isnum);
+    if (!isnum) {
+      luaL_argerror(L, 2, "number has no integer representation");
+      return 0;
+    }
+    lua_rawgeti(L, LUA_REGISTRYINDEX, SCENE_IN_REG_IDX);
+    Scene *scene = (*(Scene **)lua_touserdata(L, -1));
+    if (idx < 1 || idx > scene->prefabs.size()) {
+      luaL_argerror(L, 2, "table index out of range");
+      return 0;
+    }
+    if (!scene->objPool.get(scene->prefabs[idx - 1].obj)) {
+      idx--;
+      luaL_error(L, "prefab #%d doesnt point to existing object", idx);
+      return 0;
+    }
+    (*ud)->idx = idx - 1;
+    (*ud)->gen = 0;
+    return 0;
+  }
 };
 
 void Scene::add_lua(lua_State *L) {
@@ -1054,7 +1151,12 @@ void Scene::add_lua(lua_State *L) {
 
   {
     lua_newtable(L);
-    const char *variant_enums[] = {/*"EMPTY",*/ "NODE", "MODEL", nullptr};
+    const char *variant_enums[] = {/*"EMPTY",*/ "NODE",
+                                   "MODEL",
+                                   "DATAPOINT",
+                                   "TEXT3D",
+                                   "PREFAB",
+                                   nullptr};
     int i = 0;
     for (const char **variant = variant_enums; *variant != nullptr; variant++) {
       lua_pushnumber(L, i);
@@ -1210,6 +1312,37 @@ void Scene::add_lua(lua_State *L) {
         {"setTexture", SceneLuaBindings::material_set_texture},
         {"__tostring", SceneLuaBindings::material_tostring},
         {"__gc", SceneLuaBindings::material_destructor},
+        {NULL, NULL},
+    };
+    luaL_setfuncs(L, funcs, 0);
+    lua_remove(L, -1);
+  }
+
+  // Text3D
+  {
+    luaL_newmetatable(L, "Text3DRef");
+    lua_pushvalue(L, -1);           /* pushes the metatable */
+    lua_setfield(L, -2, "__index"); /* metatable.__index = metatable */
+    luaL_Reg funcs[] = {
+        {"text", SceneLuaBindings::text3d_get_text},
+        {"setText", SceneLuaBindings::text3d_set_text},
+        {"__tostring", SceneLuaBindings::text3d_tostring},
+        {NULL, NULL},
+    };
+    luaL_setfuncs(L, funcs, 0);
+    lua_remove(L, -1);
+  }
+
+  // oPrefab
+  {
+    luaL_newmetatable(L, "oPrefabRef");
+    lua_pushvalue(L, -1);           /* pushes the metatable */
+    lua_setfield(L, -2, "__index"); /* metatable.__index = metatable */
+    luaL_Reg funcs[] = {
+        {"root", SceneLuaBindings::prefab_get_root},
+        {"idx", SceneLuaBindings::prefab_get_idx},
+        {"setIdx", SceneLuaBindings::prefab_set_idx},
+        {"__tostring", SceneLuaBindings::prefab_tostring},
         {NULL, NULL},
     };
     luaL_setfuncs(L, funcs, 0);

@@ -902,6 +902,10 @@ void App::draw_gui() {
       ImGui::SetCursorPosX(16);
       ImGui::TextWrapped("%s", log.message.c_str());
     }
+    if (/*ScrollToBottom ||*/
+        (ImGui::GetScrollY() >= ImGui::GetScrollMaxY()))
+      ImGui::SetScrollHereY(1.0f);
+    // ScrollToBottom = false;
   }
   ImGui::End();
 

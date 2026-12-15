@@ -3,6 +3,8 @@
 #include <cstring>
 #include <iostream>
 #include <lua_cpml.h>
+#include <sstream>
+#include <string>
 
 std::unordered_map<std::string, std::string, string_hash, std::equal_to<>>
     lua_script_modules_;
@@ -20,6 +22,42 @@ const char *get_lua_typename(lua_State *L, int idx) {
     typearg = luaL_typename(L, idx); /* standard name */
 
   return typearg;
+}
+
+static int luBa_print(lua_State *L) {
+  std::stringstream ss;
+  int n = lua_gettop(L);  /* number of arguments */
+  int i;
+  for (i = 1; i <= n; i++) {  /* for each argument */
+    size_t l;
+    const char *s = luaL_tolstring(L, i, &l);  /* convert it to string */
+    if (i > 1)  /* not the first element? */
+      ss.write("\t", 1);  /* add a tab before it */
+    ss.write(s, l);  /* print it */
+    lua_pop(L, 1);  /* pop result */
+  }
+  std::string_view str = ss.view();
+  Log::log(Log::DEBUG | Log::SEV_LOW, 0, "Lua", TL(MSG_RAW),
+           fmt::make_format_args(str));
+  return 0;
+}
+
+static int luBa_warn(lua_State *L) {
+  std::stringstream ss;
+  int n = lua_gettop(L); /* number of arguments */
+  int i;
+  luaL_checkstring(L, 1); /* at least one argument */
+  for (i = 2; i <= n; i++)
+    luaL_checkstring(L, i); /* make sure all arguments are strings */
+  size_t l;
+  for (i = 1; i < n; i++) { /* compose warning */
+    ss.write(lua_tolstring(L, i, &l), l);
+  }
+  ss.write(lua_tolstring(L, i, &l), l); /* close warning */
+  std::string_view str = ss.view();
+  Log::log(Log::WARNING | Log::SEV_MED, 0, "Lua", TL(MSG_RAW),
+           fmt::make_format_args(str));
+  return 0;
 }
 
 void init_lua(lua_State **L_) {
@@ -40,6 +78,12 @@ void init_lua(lua_State **L_) {
   lua_pop(L, 1);
   luaL_requiref(L, LUA_DBLIBNAME, luaopen_debug, 1);
   lua_pop(L, 1);
+
+  lua_pushcfunction(L, luBa_print);
+  lua_setglobal(L, "print");
+
+  lua_pushcfunction(L, luBa_warn);
+  lua_setglobal(L, "warn");
 
   lua_getglobal(L, LUA_LOADLIBNAME);
   if (!lua_istable(L, -1))
