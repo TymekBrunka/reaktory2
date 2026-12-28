@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <expected>
 #include <filesystem>
+#include <format>
 #include <icon_img.h>
 #include <images.h>
 #include <images_bigger.h>
@@ -18,6 +19,7 @@
 // #include <stdatomic.h>
 #include "pfd/pfd.hpp"
 #include <cstring>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -35,6 +37,9 @@
 #include "pfd/pfd.hpp"
 #include "yyjson.h"
 #include <zip.h>
+
+#include "CrashCatch.hpp"
+#undef ERROR
 
 // #include "App_gui.cpp"
 // #include "App_popups.cpp"
@@ -80,6 +85,7 @@ bool App::set_directory_globals() {
 
   FileUtils::HOME_DIR = home_dir;
   FileUtils::APP_ROOT = FileUtils::HOME_DIR / ".reaktory";
+  FileUtils::DUMP_PATH = (FileUtils::APP_ROOT / "crash_dumps").string();
   return true;
 }
 
@@ -247,16 +253,33 @@ void App::adjustAccent(const float hs, const float ss, const float vs) {
 };
 
 bool App::init() {
-  if (!init_translations()) {
-    std::cerr << "Nie udało się załadować tłumaczeń\n";
-    return false;
-  }
-
   if (!set_directory_globals())
     return false;
 
   if (!make_directories(FileUtils::APP_ROOT))
     return false;
+
+  CrashCatch::Config cconfig;
+  cconfig.dumpFolder = FileUtils::DUMP_PATH;
+  cconfig.includeStackTrace = true;
+  cconfig.showCrashDialog = false; // Windows only
+  cconfig.onCrash = [](const CrashCatch::CrashContext &ctx) {
+    // Called after crash files are written — safe to read them here
+    std::cout << "Crash detected. Log: " << ctx.logFilePath << "\n";
+    // flush logs, close handles, etc.
+  };
+
+  cconfig.onCrashUpload = [](const CrashCatch::CrashContext &ctx) {
+    // Called after onCrash — files are on disk and ready to upload
+  };
+
+  // Initialize.
+  CrashCatch::initialize(cconfig);
+
+  if (!init_translations()) {
+    std::cerr << "Nie udało się załadować tłumaczeń\n";
+    return false;
+  }
 
   init_logger();
 

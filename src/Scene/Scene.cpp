@@ -3,6 +3,7 @@
 #include "ObjectPool.hpp"
 #include "ResourceManager.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/quaternion_common.hpp"
 #include "glm/ext/vector_float4.hpp"
 #include "glm/ext/vector_int2.hpp"
 #include "glm/geometric.hpp"
@@ -162,6 +163,8 @@ static float text_tpos[] = {
     0.0, 0.0, 0.0,    -0.0625, 0.0625, -0.0625,
     0.0, 0.0, 0.0625, -0.0625, 0.0625, 0.0,
 };
+
+static float lerp(float a, float b, float w) { return a + ((b - a) * w); }
 
 consteval glm::vec4 rgba2vec4(uint32_t in) {
   return glm::vec4((in / (256 * 256 * 256)) / 255.0,
@@ -845,15 +848,14 @@ void Scene::updateCameraAndBody(float delta) {
   glm::vec3 movement_up = glm::cross(movement_right, forward);
 
   glm::vec3 move = glm::vec3(forward * input.x + movement_right * input.y +
-                             movement_up * input.z);
+                             movement_up * input.z) *
+                   20.0f;
 
-  body.acceleration =
-      vec3clampZ(body.velocity * -2.0f, 0.001, 5) + (20.0f * move);
-  body.position +=
-      delta *
-      vec3clampZ(body.velocity + (body.acceleration * delta * 0.5f), 0.01, 5);
-  body.velocity =
-      vec3clampZ(body.velocity + body.acceleration * delta, 0.01, 5);
+  body.velocity.x = lerp(body.velocity.x, move.x, delta * 2);
+  body.velocity.y = lerp(body.velocity.y, move.y, delta * 2);
+  body.velocity.z = lerp(body.velocity.z, move.z, delta * 2);
+  body.position += delta * body.velocity;
+
   view = glm::lookAt(body.position, body.position + forward, up);
 }
 

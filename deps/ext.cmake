@@ -145,6 +145,13 @@ add_subdirectory(deps/sqlite3_cmake)
 # target_compile_definitions(asio PRIVATE -DASIO_SEPARATE_COMPILATION -D_WIN32_WINNT=0x0A00)
 # target_precompile_headers(asio PUBLIC ${asio_SOURCE_DIR}/include/asio.hpp)
 
+CPMAddPackage(
+  NAME CrashCatch
+  VERSION 1.6.0
+  GITHUB_REPOSITORY keithpotz/CrashCatch
+  GIT_TAG v1.6.0
+)
+
 add_library(yyjson deps/yyjson/yyjson.c)
 target_include_directories(yyjson PUBLIC deps/yyjson/)
 

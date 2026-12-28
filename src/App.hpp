@@ -38,9 +38,9 @@ private:
   static Log::write_fun log_imgui_writer;
 
   static Log::Logger logger;
-  static LoggerData file_logger_data;
 
 public:
+  static LoggerData file_logger_data;
   bool mousebuttonL = false;
   bool mousebuttonR = false;
 

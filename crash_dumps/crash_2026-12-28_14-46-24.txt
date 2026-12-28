@@ -1,0 +1,16 @@
+Crash Report
+============
+Timestamp: 2026-12-28_14-46-24
+
+Environment Info:
+App Version: unknown
+Build Config: Debug
+Platform: Windows
+Executable: C:\Users\Operator\Documents\kody\reaktory2\build_llvm\main.exe
+
+
+Stack Trace:
+  [0]: 0x7ff6e61b14d7
+  [1]: 0x7ff6e61b110d
+  [2]: BaseThreadInitThunk
+  [3]: RtlUserThreadStart

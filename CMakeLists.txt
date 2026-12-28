@@ -329,8 +329,9 @@ add_library(App STATIC
   src/App_popups.cpp
 )
 target_include_directories(App PUBLIC src)
-target_link_libraries(App PRIVATE pfd libzip::zip sqlite3 Licenses LicenseVersions PUBLIC Scene icon_img logging renderer imgui fileutils images images_bigger mimalloc-static layout_ini)
+target_link_libraries(App PRIVATE pfd libzip::zip sqlite3 Licenses LicenseVersions CrashCatch PUBLIC Scene icon_img logging renderer imgui fileutils images images_bigger mimalloc-static layout_ini)
 target_precompile_headers(App REUSE_FROM logging)
+target_compile_definitions(App PUBLIC BOOST_STACKTRACE_LINK=1 BOOST_STACKTRACE_USE_WINDBG=1)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Release")
   set(exe_sources src/main.cpp)

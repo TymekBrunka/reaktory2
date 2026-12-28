@@ -12,6 +12,8 @@ namespace FileUtils {
 
 extern std::filesystem::path HOME_DIR;
 extern std::filesystem::path APP_ROOT;
+extern std::string DUMP_PATH;
+extern std::string DUMP_OLD_PATH;
 
 typedef char *(*alloc_fun)(void *alloc, size_t n);
 typedef void (*free_fun)(void *alloc, void *buff, size_t n);

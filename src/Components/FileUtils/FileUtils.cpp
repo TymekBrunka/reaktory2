@@ -5,6 +5,8 @@ namespace FileUtils {
 
 std::filesystem::path HOME_DIR = "";
 std::filesystem::path APP_ROOT = "";
+std::string DUMP_PATH = "";
+std::string DUMP_OLD_PATH = "";
 
 std::expected<ReadResult, int> ReadFilex(const std::filesystem::path &filepath,
                                          alloc_fun alloc, free_fun frre,

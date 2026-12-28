@@ -36,7 +36,7 @@ struct translations_map_t {
   // }
 
   inline const std::string_view operator[](std::string_view key) {
-    return (*data.find(key)).second;
+    return (*data.find(key.data())).second;
   }
 };
 typedef std::string_view translations_key_t;
