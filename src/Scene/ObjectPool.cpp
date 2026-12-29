@@ -255,17 +255,18 @@ void Object::change_script_class(ObjectPool *pool, int new_script_class_idx) {
     luaL_getmetatable(L, "ObjectRef");
     lua_setmetatable(L, -2);
 
-    {
-      const char *classname =
-          (script_class_idx == -1
-               ? "(brak)"
-               : pool->get_script_classes()[script_class_idx].name.c_str());
-
-      Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-               TL(MSG_OBJECT_POOL_OBJECT_LUA_CALL),
-               fmt::make_format_args("on_detach", classname, script_class_idx,
-                                     name, gen));
-    }
+    // {
+    //   const char *classname =
+    //       (script_class_idx == -1
+    //            ? "(brak)"
+    //            : pool->get_script_classes()[script_class_idx].name.c_str());
+    //
+    //   Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+    //            TL(MSG_OBJECT_POOL_OBJECT_LUA_CALL),
+    //            fmt::make_format_args("on_detach", classname,
+    //            script_class_idx,
+    //                                  name, gen));
+    // }
 
     call_lua(L, 1);
 
@@ -310,17 +311,18 @@ void Object::call_attach(ObjectPool *pool) {
     luaL_getmetatable(L, "ObjectRef");
     lua_setmetatable(L, -2);
 
-    {
-      const char *classname =
-          (script_class_idx == -1
-               ? "(brak)"
-               : pool->get_script_classes()[script_class_idx].name.c_str());
-
-      Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-               TL(MSG_OBJECT_POOL_OBJECT_LUA_CALL),
-               fmt::make_format_args("on_attach", classname, script_class_idx,
-                                     name, gen));
-    }
+    // {
+    //   const char *classname =
+    //       (script_class_idx == -1
+    //            ? "(brak)"
+    //            : pool->get_script_classes()[script_class_idx].name.c_str());
+    //
+    //   Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+    //            TL(MSG_OBJECT_POOL_OBJECT_LUA_CALL),
+    //            fmt::make_format_args("on_attach", classname,
+    //            script_class_idx,
+    //                                  name, gen));
+    // }
 
     call_lua(L, 1);
   }
@@ -343,17 +345,19 @@ void Object::call_update(ObjectPool *pool) {
       luaL_getmetatable(L, "Row");
       lua_setmetatable(L, -2);
 
-      {
-        const char *classname =
-            (script_class_idx == -1
-                 ? "(brak)"
-                 : pool->get_script_classes()[script_class_idx].name.c_str());
-
-        Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-                 TL(MSG_OBJECT_POOL_OBJECT_LUA_CALL),
-                 fmt::make_format_args("on_update", classname, script_class_idx,
-                                       name, gen));
-      }
+      // {
+      //   const char *classname =
+      //       (script_class_idx == -1
+      //            ? "(brak)"
+      //            :
+      //            pool->get_script_classes()[script_class_idx].name.c_str());
+      //
+      //   Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+      //            TL(MSG_OBJECT_POOL_OBJECT_LUA_CALL),
+      //            fmt::make_format_args("on_update", classname,
+      //            script_class_idx,
+      //                                  name, gen));
+      // }
 
       call_lua(L, 2);
     } else {
@@ -453,19 +457,20 @@ objH ObjectPool::clone(objH obj) {
 objH ObjectPool::clone_prefab_root(const oPrefab *oprefab, int16_t idx) {
   if (get(oprefab->root)) {
 
-    Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-             TL(MSG_OBJECT_POOL_CLONE_PROGRESS),
-             fmt::make_format_args(objects[idx].name, objects[idx].gen, idx));
+    // Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+    //          TL(MSG_OBJECT_POOL_CLONE_PROGRESS),
+    //          fmt::make_format_args(objects[idx].name, objects[idx].gen,
+    //          idx));
 
-objH obj = clone_impl(oprefab->root.idx);
-auto op = std::get_if<oPrefab>(&objects[idx].variant);
-Object &obj_ = objects[obj.idx];
-op->root = obj;
+    objH obj = clone_impl(oprefab->root.idx);
+    auto op = std::get_if<oPrefab>(&objects[idx].variant);
+    Object &obj_ = objects[obj.idx];
+    op->root = obj;
 
-    Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-             TL(MSG_OBJECT_POOL_CLONE_SUCCESS),
-             fmt::make_format_args(objects[idx].name, objects[idx].gen, idx,
-                                   obj.gen, obj.idx));
+    // Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+    //          TL(MSG_OBJECT_POOL_CLONE_SUCCESS),
+    //          fmt::make_format_args(objects[idx].name, objects[idx].gen, idx,
+    //                                obj.gen, obj.idx));
 
     obj_.parent = objH{.gen = 0, .idx = -1};
     if (op->script_class_idx != obj_.script_class_idx && op->initialised)
@@ -487,40 +492,41 @@ op->root = obj;
 // passing parent as idx bc the array moves in memory
 objH ObjectPool::clone_impl(int16_t idx) {
 
-  Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-           TL(MSG_OBJECT_POOL_CLONE_PROGRESS),
-           fmt::make_format_args(objects[idx].name, objects[idx].gen, idx));
+  // Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+  //          TL(MSG_OBJECT_POOL_CLONE_PROGRESS),
+  //          fmt::make_format_args(objects[idx].name, objects[idx].gen, idx));
 
-Object &node = objects[idx];
-Object node_ = node;
-objH cloned_ = add(std::move(node_));
-Object &cloned_node = objects[cloned_.idx];
+  Object &node = objects[idx];
+  Object node_ = node;
+  objH cloned_ = add(std::move(node_));
+  Object &cloned_node = objects[cloned_.idx];
 
-if (cloned_node.script_class_idx != -1)
-  cloned_node.call_attach(this);
-int16_t size = objects[cloned_.idx].children.size();
-for (int i = 0; i < size; i++) {
-  Object &child = objects[objects[cloned_.idx].children[i]];
+  if (cloned_node.script_class_idx != -1)
+    cloned_node.call_attach(this);
+  int16_t size = objects[cloned_.idx].children.size();
+  for (int i = 0; i < size; i++) {
+    Object &child = objects[objects[cloned_.idx].children[i]];
 
-    Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-             TL(MSG_OBJECT_POOL_CLONE_CHILD_PROGRESS),
-             fmt::make_format_args(i, objects[idx].name, objects[idx].gen, idx,
-                                   child.name, child.gen,
-                                   objects[cloned_.idx].children[i]));
+    // Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+    //          TL(MSG_OBJECT_POOL_CLONE_CHILD_PROGRESS),
+    //          fmt::make_format_args(i, objects[idx].name, objects[idx].gen,
+    //          idx,
+    //                                child.name, child.gen,
+    //                                objects[cloned_.idx].children[i]));
 
     objects[cloned_.idx].children[i] =
         clone_impl(objects[cloned_.idx].children[i]).idx;
-}
+  }
 
-if (const oPrefab *oprefab =
-        std::get_if<oPrefab>(&objects[cloned_.idx].variant)) {
-  clone_prefab_root(oprefab, cloned_.idx);
-}
+  if (const oPrefab *oprefab =
+          std::get_if<oPrefab>(&objects[cloned_.idx].variant)) {
+    clone_prefab_root(oprefab, cloned_.idx);
+  }
 
-  Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-           TL(MSG_OBJECT_POOL_CLONE_SUCCESS),
-           fmt::make_format_args(objects[idx].name, objects[idx].gen, idx,
-                                 cloned_.gen, cloned_.idx));
+  // Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+  //          TL(MSG_OBJECT_POOL_CLONE_SUCCESS),
+  //          fmt::make_format_args(objects[idx].name, objects[idx].gen, idx,
+  //                                cloned_.gen, cloned_.idx));
 
   return cloned_;
 }
@@ -554,9 +560,9 @@ void ObjectPool::remove(objH obj) {
 void ObjectPool::remove_impl(int16_t idx) {
   Object &obj = objects[idx];
 
-  Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-           TL(MSG_OBJECT_POOL_REMOVE_PROGRESS),
-           fmt::make_format_args(obj.name, obj.gen, idx));
+  // Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+  //          TL(MSG_OBJECT_POOL_REMOVE_PROGRESS),
+  //          fmt::make_format_args(obj.name, obj.gen, idx));
 
   obj.variant.emplace<oEmptySlot>(oEmptySlot{});
   obj.call_delete(this);
@@ -574,11 +580,11 @@ void ObjectPool::remove_impl(int16_t idx) {
 
   int i = 0;
   for (int16_t child : obj.children) {
-    Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-             TL(MSG_OBJECT_POOL_REMOVE_CHILD_PROGRESS),
-             fmt::make_format_args(i, obj.name, obj.gen, idx,
-                                   objects[child].name, objects[child].gen,
-                                   child));
+    // Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+    //          TL(MSG_OBJECT_POOL_REMOVE_CHILD_PROGRESS),
+    //          fmt::make_format_args(i, obj.name, obj.gen, idx,
+    //                                objects[child].name, objects[child].gen,
+    //                                child));
 
     remove_impl(child);
     i++;
@@ -592,9 +598,9 @@ void ObjectPool::remove_impl(int16_t idx) {
 
   obj.children.clear();
 
-  Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
-           TL(MSG_OBJECT_POOL_REMOVE_SUCCESS),
-           fmt::make_format_args(obj.name, obj.gen, idx));
+  // Log::log(Log::DEBUG | Log::SEV_LOW, 0, "ObjectPool",
+  //          TL(MSG_OBJECT_POOL_REMOVE_SUCCESS),
+  //          fmt::make_format_args(obj.name, obj.gen, idx));
 
   free_indices.push_back(idx);
 }

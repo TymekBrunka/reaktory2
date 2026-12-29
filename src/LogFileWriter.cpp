@@ -5,6 +5,7 @@
 #include <fmt/base.h>
 #include <fmt/chrono.h>
 #include <format>
+#include <sstream>
 #include <thread>
 
 #ifdef _WIN32
@@ -13,56 +14,58 @@
 #define SEP "/"
 #endif
 
-Log::write_fun App::log_file_writer =
-    [](Log::Logger &logger,
-       std::chrono::time_point<std::chrono::system_clock> timestamp,
-       uint32_t user_lang, uint8_t tag, Log::translations_key_t message_idx,
-       const char *context, bool is_formatted, fmt::format_args *args,
-       void *data) {
-      const std::chrono::year_month_day today{
-          std::chrono::floor<std::chrono::days>(timestamp)};
+inline void App::consume_logs() {
+  std::stringstream ss;
+  std::stringstream ss_en;
+  for (const auto &log : file_logger_data.leftover_logs) {
+    const std::chrono::year_month_day today{
+        std::chrono::floor<std::chrono::days>(
+            std::chrono::system_clock::now())};
 
-      LoggerData *self = (LoggerData *)data;
+    if (file_logger_data.last_day < today) {
+      file_logger_data.file.close();
+      file_logger_data.file_en.close();
+      file_logger_data.filepath = std::format(
+          "{}" SEP "logs" SEP "{}.log", FileUtils::APP_ROOT.string(), today);
+      file_logger_data.filepath_en = std::format(
+          "{}" SEP "logs" SEP "{}.en.log", FileUtils::APP_ROOT.string(), today);
+      file_logger_data.file.open(file_logger_data.filepath, std::ios_base::app);
+      file_logger_data.file_en.open(file_logger_data.filepath_en,
+                                    std::ios_base::app);
+    }
 
-      if (self->last_day < today) {
-        self->file.close();
-        self->file_en.close();
-        self->filepath = std::format("{}" SEP "logs" SEP "{}.log",
-                                     FileUtils::APP_ROOT.string(), today);
-        self->filepath_en = std::format("{}" SEP "logs" SEP "{}.en.log",
-                                        FileUtils::APP_ROOT.string(), today);
-        self->file.open(self->filepath, std::ios_base::app);
-        self->file_en.open(self->filepath_en, std::ios_base::app);
-      }
+    const char *log_level = "INFO";
+    if (log.tag & Log::ERROR)
+      log_level = "ERROR";
+    else if (log.tag & Log::WARNING)
+      log_level = "WARNING";
+    else if (log.tag & Log::VERBOSE)
+      log_level = "VERBOSE";
+    else if (log.tag & Log::DEBUG)
+      log_level = "DEBUG";
 
-      const char *log_level = "INFO";
-      if (tag & Log::ERROR)
-        log_level = "ERROR";
-      else if (tag & Log::WARNING)
-        log_level = "WARNING";
-      else if (tag & Log::VERBOSE)
-        log_level = "VERBOSE";
-      else if (tag & Log::DEBUG)
-        log_level = "DEBUG";
+    const char *severity = "LOW";
+    if (log.tag & Log::SEV_HIGH)
+      severity = "HIGH";
+    else if (log.tag & Log::SEV_MED)
+      severity = "MEDIUM";
 
-      const char *severity = "LOW";
-      if (tag & Log::SEV_HIGH)
-        severity = "HIGH";
-      else if (tag & Log::SEV_MED)
-        severity = "MEDIUM";
+    ss << fmt::format(
+        "[pid: {}][tid: {}][{}][{}][{}][{}] {}\n", logger.get_pid(),
+        std::hash<std::thread::id>{}(std::this_thread::get_id()), log.timestamp,
+        log.context, log_level, severity, log.message);
 
-      std::string content =
-          LOG_FMT(user_lang, message_idx, Log::, *args, is_formatted);
-      std::string content_en =
-          LOG_FMT(Log::LANG_EN, message_idx, Log::, *args, is_formatted);
+    ss_en << fmt::format(
+        "[pid: {}][tid: {}][{}][{}][{}][{}] {}\n", logger.get_pid(),
+        std::hash<std::thread::id>{}(std::this_thread::get_id()), log.timestamp,
+        log.context, log_level, severity, log.message_en);
+  }
+  file_logger_data.file << ss.str();
+  file_logger_data.file_en << ss_en.str();
+  file_logger_data.leftover_logs.clear();
 
-      self->file << fmt::format(
-          "[pid: {}][tid: {}][{}][{}][{}][{}] {}\n", logger.get_pid(),
-          std::hash<std::thread::id>{}(std::this_thread::get_id()), timestamp,
-          context, log_level, severity, content);
-
-      self->file_en << fmt::format(
-          "[pid: {}][tid: {}][{}][{}][{}][{}] {}\n", logger.get_pid(),
-          std::hash<std::thread::id>{}(std::this_thread::get_id()), timestamp,
-          context, log_level, severity, content_en);
-    };
+  if (file_logger_data.logs.size() > 512) {
+    file_logger_data.logs.erase(file_logger_data.logs.begin(),
+                                file_logger_data.logs.end() - 513);
+  }
+}

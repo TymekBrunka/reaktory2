@@ -43,11 +43,29 @@ struct Credit {
 };
 
 Credit credits_licenses[] = {
+    {.subject = crashcatch_version_string,
+     .authors = "Keith Pottratz",
+     .use_case = "krótki raport w przypadku niespodziewanego zakończenia działania aplikacji",
+     .license_name = "MIT",
+     .license = crashcatch_dir_data},
+
     {.subject = imgui_version_string,
      .authors = "Omar Ocornut",
-     .use_case = "Interfejs użytkownika (okienka) w całej aplikacji",
+     .use_case = "interfejs użytkownika (okienka) w całej aplikacji",
      .license_name = "MIT",
      .license = imgui_dir_data},
+
+    {.subject = fontawesome_version_string,
+     .authors = "Fonticons, Inc.",
+     .use_case = "krój czcionki FontAwesome 6 Regular 400",
+     .license_name = "SIL OFL",
+     .license = FontAwesome_dir_data},
+
+    {.subject = robotoregular_version_string,
+     .authors = "Roboto Project",
+     .use_case = "krój czcionki Roboto Regular",
+     .license_name = "OFL",
+     .license = Roboto_dir_data},
 
     {.subject = glfw3_version_string,
      .authors = "Marcus Geelnard, Camilla Löwy",
@@ -156,8 +174,7 @@ Credit credits_licenses[] = {
                  "zastosowane modyfikacje (wymagane): utworzono osobny obraz "
                  "png zawierający 6 ścian kostki",
      .license_name = "Creative Commons 3",
-     .license = CC03
-    }};
+     .license = CC03}};
 
 void App::draw_popup() {
   static Credit *current_license = nullptr;

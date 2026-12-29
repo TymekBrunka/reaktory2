@@ -476,7 +476,7 @@ public:
       } else {
         tableidx = freelist.size();
       }
-      std::cerr << "new obj at " << lua_rawlen(L, -1) + 1 << "\n";
+      // std::cerr << "new obj at " << lua_rawlen(L, -1) + 1 << "\n";
     }
     lua_rawgeti(L, LUA_REGISTRYINDEX, SCENE_DATA_IDX);
     lua_pushvalue(L, 2);

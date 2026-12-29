@@ -17,3 +17,6 @@ extern const char *assimp_version_string;
 extern const char *libzip_version_string;
 extern const char *openxlsx_version_string;
 extern const char *cpml_version_string;
+extern const char *fontawesome_version_string;
+extern const char *robotoregular_version_string;
+extern const char *crashcatch_version_string;

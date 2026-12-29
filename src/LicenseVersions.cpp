@@ -34,3 +34,6 @@ const char *assimp_version_string = "assimp (6.0.5)";
 const char *libzip_version_string = "libzip (1.11.3)";
 const char *openxlsx_version_string = "openxlsx (0.5.2)";
 const char *cpml_version_string = "cpml (0.9.0)";
+const char *fontawesome_version_string = "font awesome (6.x)";
+const char *robotoregular_version_string = "roboto regular";
+const char *crashcatch_version_string = "crashcatch (1.6.0)";

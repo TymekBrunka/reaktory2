@@ -15,6 +15,7 @@ struct LogMessage {
   const char *context;
   std::string timestamp;
   std::string message;
+  std::string message_en;
 };
 
 struct LoggerData {
@@ -27,13 +28,14 @@ struct LoggerData {
   void *sqlite3_preppared_statement = nullptr;
 
   std::vector<LogMessage> logs;
+  std::vector<LogMessage> leftover_logs;
 };
 
 class App {
 private:
   static bool translations_initialised;
   static bool logger_initialised;
-  static Log::write_fun log_file_writer;
+  // static Log::write_fun log_file_writer;
   // static Log::write_fun log_db_writer;
   static Log::write_fun log_imgui_writer;
 
@@ -97,6 +99,7 @@ private:
   void draw_popup();
 
   void add_element_items_gui();
+  void consume_logs();
 
 public:
   App() = default;

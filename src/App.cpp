@@ -108,9 +108,9 @@ bool App::make_directories(const std::filesystem::path &path) {
 void App::init_logger() {
   if (!logger_initialised) {
     Log::ConsoleLog_Callback.tag = Log::ACCEPT_ALL;
-    Log::Callback LogFile_Callback{.tag = Log::ACCEPT_ALL,
-                                   .data = &file_logger_data,
-                                   .write = log_file_writer};
+    // Log::Callback LogFile_Callback{.tag = Log::ACCEPT_ALL,
+    //                                .data = &file_logger_data,
+    //                                .write = log_file_writer};
 
     Log::Callback LogImGui_Callback{.tag = Log::ACCEPT_ALL & (~Log::VERBOSE),
                                     .data = &file_logger_data,
@@ -122,7 +122,7 @@ void App::init_logger() {
 
     logger = Log::Logger{
         Log::LANG_PL,
-        {Log::ConsoleLog_Callback, LogImGui_Callback, LogFile_Callback}};
+        {LogImGui_Callback}};
     Log::Logger::Global = &logger;
     logger_initialised = true;
   }
@@ -544,6 +544,7 @@ void App::run() {
   while (!render.WindowShouldClose()) {
     Renderer::Render::PullEvents();
     draw_self();
+    consume_logs();
   }
 }
 

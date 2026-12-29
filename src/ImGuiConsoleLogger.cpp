@@ -19,5 +19,8 @@ Log::write_fun App::log_imgui_writer =
       };
 
       log.message = LOG_FMT(user_lang, message_idx, Log::, *args, is_formatted);
-      self->logs.push_back(std::move(log));
+      log.message_en =
+          LOG_FMT(Log::LANG_EN, message_idx, Log::, *args, is_formatted);
+      self->logs.push_back(log);
+      self->leftover_logs.push_back(std::move(log));
     };

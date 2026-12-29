@@ -23,19 +23,27 @@ add_library(renderer_stb_image OBJECT
 )
 target_include_directories(renderer_stb_image PUBLIC src/Renderer)
 
+set(STRIP_PROGRAM_EXE "")
 if (CMAKE_BUILD_TYPE STREQUAL "Release")
   if (CMAKE_CXX_COMPILER_ID MATCHES "MSVC") # not sure if this project will build on msvc but regardless, ill set this flags for it just in case
-    set(CMAKE_C_FLAGS_RELEASE "/O2 /DNDEBUG /LTCG" CACHE STRING "" FORCE)
-    set(CMAKE_CXX_FLAGS_RELEASE "/O2 /DNDEBUG /LTCG /EHsc /MT" CACHE STRING "" FORCE)
+    set(CMAKE_C_FLAGS_RELEASE "/O2 /DNDEBUG /LTCG /ZI" CACHE STRING "" FORCE)
+    set(CMAKE_CXX_FLAGS_RELEASE "/O2 /DNDEBUG /LTCG /EHsc /MT /ZI" CACHE STRING "" FORCE)
   else()
     set(static_libcxx "")
+    set(dbg_info "")
     if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
       set(static_libcxx "-stdlib=libstdc++ -static-libstdc++")
+      set(dbg_info "-g3")
+      find_program(STRIP_PROGRAM strip)
+      set(STRIP_PROGRAM_EXE "strip${CMAKE_EXECUTABLE_SUFFIX}")
     elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
       set(static_libcxx "-stdlib=libc++ -static-libstdc++")
+      set(dbg_info "-g -gmodules")
+      find_program(STRIP_PROGRAM llvm-strip)
+      set(STRIP_PROGRAM_EXE "llvm-strip${CMAKE_EXECUTABLE_SUFFIX}")
     endif()
-    set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG -flto" CACHE STRING "" FORCE)
-    set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG -flto ${static_libcxx}" CACHE STRING "" FORCE)
+    set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG -flto ${dbg_info}" CACHE STRING "" FORCE)
+    set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG -flto ${static_libcxx} ${dbg_info}" CACHE STRING "" FORCE)
     # add_link_options("$<$<CONFIG:RELEASE>:${static_libcxx}>")
   endif()
 endif()
@@ -313,6 +321,9 @@ bytepack_(
     ${libzip_SOURCE_DIR}/LICENSE
     ${OpenXLSX_SOURCE_DIR}/LICENSE.md
     ${CMAKE_CURRENT_SOURCE_DIR}/deps/cpml/LICENSE.md
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/FontsAwesome/FontAwesome/LICENSE.txt
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/FontsAwesome/Roboto/OFL.txt
+    ${CrashCatch_SOURCE_DIR}/LICENSE
 )
 
 add_library(LicenseVersions STATIC
@@ -358,3 +369,31 @@ target_link_libraries(main PRIVATE App)
 # target_include_directories(main PRIVATE src src/Components)
 # target_precompile_headers(main REUSE_FROM pch_core)
 target_precompile_headers(main REUSE_FROM logging)
+
+if (CMAKE_BUILD_TYPE STREQUAL "Release" AND STRIP_PROGRAM)
+  add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/reaktory${CMAKE_EXECUTABLE_SUFFIX}
+    COMMAND ${STRIP_PROGRAM_EXE} ${CMAKE_CURRENT_BINARY_DIR}/main${CMAKE_EXECUTABLE_SUFFIX} -o ${CMAKE_CURRENT_BINARY_DIR}/reaktory${CMAKE_EXECUTABLE_SUFFIX}
+
+    DEPENDS
+      main
+    VERBATIM
+  )
+
+  add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/reaktory.debug
+    COMMAND ${STRIP_PROGRAM_EXE} --only-keep-debug ${CMAKE_CURRENT_BINARY_DIR}/main${CMAKE_EXECUTABLE_SUFFIX} -o reaktory.debug
+
+    DEPENDS
+      main
+    VERBATIM
+  )
+
+  add_custom_target(dependon_reaktory_debug DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/reaktory.debug)
+  add_custom_target(dependon_main_without_symbols DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/reaktory${CMAKE_EXECUTABLE_SUFFIX})
+  add_library(dummy OBJECT deps/dummy.c)
+  add_dependencies(dummy
+    dependon_reaktory_debug
+    dependon_main_without_symbols
+  )
+endif()

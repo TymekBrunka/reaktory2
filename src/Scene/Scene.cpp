@@ -849,7 +849,7 @@ void Scene::updateCameraAndBody(float delta) {
 
   glm::vec3 move = glm::vec3(forward * input.x + movement_right * input.y +
                              movement_up * input.z) *
-                   20.0f;
+                   12.0f;
 
   body.velocity.x = lerp(body.velocity.x, move.x, delta * 2);
   body.velocity.y = lerp(body.velocity.y, move.y, delta * 2);
