@@ -37,3 +37,4 @@ const char *cpml_version_string = "cpml (0.9.0)";
 const char *fontawesome_version_string = "font awesome (6.x)";
 const char *robotoregular_version_string = "roboto regular";
 const char *crashcatch_version_string = "crashcatch (1.6.0)";
+const char *iconfontcppheaders_version_string = "icon font cpp headers";

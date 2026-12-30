@@ -45,7 +45,8 @@ struct Credit {
 Credit credits_licenses[] = {
     {.subject = crashcatch_version_string,
      .authors = "Keith Pottratz",
-     .use_case = "krótki raport w przypadku niespodziewanego zakończenia działania aplikacji",
+     .use_case = "krótki raport w przypadku niespodziewanego zakończenia "
+                 "działania aplikacji",
      .license_name = "MIT",
      .license = crashcatch_dir_data},
 
@@ -54,6 +55,13 @@ Credit credits_licenses[] = {
      .use_case = "interfejs użytkownika (okienka) w całej aplikacji",
      .license_name = "MIT",
      .license = imgui_dir_data},
+
+    {.subject = iconfontcppheaders_version_string,
+     .authors = "Juliette Foucaut, Doug Binks",
+     .use_case = "pliki nagłówkowe C(++) zawierające stałe określające ikonki "
+                 "wykorzystane w programie",
+     .license_name = "zlib",
+     .license = IconsFontAwesome6_dir_data},
 
     {.subject = fontawesome_version_string,
      .authors = "Fonticons, Inc.",

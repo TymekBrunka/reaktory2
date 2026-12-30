@@ -324,6 +324,7 @@ bytepack_(
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/FontsAwesome/FontAwesome/LICENSE.txt
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/FontsAwesome/Roboto/OFL.txt
     ${CrashCatch_SOURCE_DIR}/LICENSE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/FontsAwesome/IconsFontAwesome6/LICENSE.txt
 )
 
 add_library(LicenseVersions STATIC

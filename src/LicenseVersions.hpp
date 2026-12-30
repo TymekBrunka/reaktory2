@@ -20,3 +20,4 @@ extern const char *cpml_version_string;
 extern const char *fontawesome_version_string;
 extern const char *robotoregular_version_string;
 extern const char *crashcatch_version_string;
+extern const char *iconfontcppheaders_version_string;
